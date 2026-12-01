@@ -311,7 +311,7 @@ export default function XRay() {
     const snap = document.createElement('canvas')
     snap.width = snap.height = Math.ceil(SNAP * dpr)
     const sg = snap.getContext('2d', { willReadFrequently: false })
-    const mine = el => el === back || el === lens || back.contains(el) || el.closest('.cursor, script, style, svg, canvas, .party-toast, .secret-toast, .xray-toggle, .xray-notes') !== null
+    const mine = el => el === back || el === lens || back.contains(el) || el.closest('.cursor, script, style, svg, canvas, .party-toast, .secret-toast, .xray-toggle, .xray-reset, .xray-notes') !== null
 
     // the whole-page X-ray, and the button that opens it
     const full = fullView(mine)
@@ -321,17 +321,27 @@ export default function XRay() {
     const label = () => {
       const ro = document.documentElement.lang === 'ro', n = foundSecrets().size
       btn.textContent = full?.open ? (ro ? 'Închide X-ray · Esc' : 'Close X-ray · Esc') : `X-ray · ${n} / ${SECRET_TOTAL}`
+      reset.textContent = ro ? 'Ia-o de la capăt' : 'Start the hunt over'
+      reset.hidden = !(full?.open && n > 0)
       btn.title = ro ? 'Vezi tot site-ul în X-ray și secretele găsite (tasta X)' : 'See the whole site in X-ray, with the secrets you found (key X)'
     }
     const flip = on => { if (!full) return; full.toggle(on); want = 0; label(); loop() }
     btn.addEventListener('click', () => flip())
+    const reset = document.createElement('button')
+    reset.className = 'xray-reset'
+    reset.type = 'button'
+    reset.addEventListener('click', () => {
+      try { localStorage.removeItem(KEY) } catch {}
+      window.dispatchEvent(new CustomEvent('xray-found', { detail: 0 }))
+      flip(false)
+    })
     const onKey = e => {
       if (e.target.closest?.('input, textarea, select, [contenteditable="true"]') || e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === 'x' || e.key === 'X') flip()
       if (e.key === 'Escape' && full?.open) flip(false)
     }
     const onFound = () => label()
-    if (full) { document.body.appendChild(btn); label(); window.addEventListener('keydown', onKey); window.addEventListener('xray-found', onFound) }
+    if (full) { document.body.append(btn, reset); label(); window.addEventListener('keydown', onKey); window.addEventListener('xray-found', onFound) }
 
     const ptr = { x: -1e4, y: -1e4, in: false }
     let origin = { x: -1e9, y: -1e9 }, snapAt = 0, dirty = true
@@ -379,7 +389,8 @@ export default function XRay() {
       place()
       // found it: the hole has sat on the note for a moment
       const dt = now - last; last = now
-      if (anchor && s > 0.75 && Math.hypot(ptr.x - noteX, ptr.y - noteY) < 62) { seen += dt; if (seen > 450 && secretId) { markFound(secretId); secretId = null } }
+      // only on purpose: the hole centred on the note and held there, not a cursor resting nearby
+      if (anchor && s > 0.9 && Math.hypot(ptr.x - noteX, ptr.y - noteY) < 32) { seen += dt; if (seen > 900 && secretId) { markFound(secretId); secretId = null } }
       else seen = 0
       raf = requestAnimationFrame(tick) // the dots shimmer while the lens is open
     }
@@ -411,7 +422,7 @@ export default function XRay() {
       cancelAnimationFrame(raf)
       window.removeEventListener('pointermove', onMove); document.removeEventListener('pointerout', onOut)
       window.removeEventListener('scroll', onScroll, { capture: true }); window.removeEventListener('resize', onScroll)
-      back.remove(); lens.remove(); btn.remove(); full?.destroy()
+      back.remove(); lens.remove(); btn.remove(); reset.remove(); full?.destroy()
       window.removeEventListener('keydown', onKey); window.removeEventListener('xray-found', onFound)
     }
   }, [])

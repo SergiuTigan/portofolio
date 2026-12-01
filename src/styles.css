@@ -160,6 +160,11 @@ html.xray-on .xray-full, html.xray-on .xray-notes { opacity: 1; visibility: visi
   border-radius: 999px; border: 1px solid rgba(120, 170, 255, 0.35); background: #06080c; color: #9cc4ff; cursor: pointer;
   font-family: var(--mono); font-weight: 500; box-shadow: 0 0 0 0 rgba(110, 170, 255, 0.4); transition: box-shadow 0.3s, border-color 0.3s;
 }
+.xray-reset {
+  position: fixed; left: 16px; bottom: calc(68px + env(safe-area-inset-bottom)); z-index: 60; min-height: 44px; padding: 0 16px;
+  border-radius: 999px; border: 1px solid rgba(255, 90, 102, 0.4); background: #06080c; color: #ff8a93; cursor: pointer; font-family: var(--mono); font-weight: 500;
+}
+.xray-reset[hidden] { display: none; }
 .xray-toggle:hover { border-color: #9cc4ff; box-shadow: 0 0 24px -4px rgba(110, 170, 255, 0.6); }
 html.xray-on .xray-toggle { color: #fff; border-color: #9cc4ff; }
 
