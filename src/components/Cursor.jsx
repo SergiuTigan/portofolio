@@ -5,7 +5,7 @@
 import { useEffect, useRef } from 'react'
 
 const CLICK = 'a, button, [role="tab"], label, select, .g-btn, .chip, .cl-row, .pn-card'
-const BREAK = '.frame img, .about-photo img, h1, h2, h3, p, dt, dd, figcaption, .cl-name, .cl-one, .dock-name'
+const BREAK = 'main, footer'
 const TYPE = 'input, textarea, [contenteditable="true"]'
 const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']
 
