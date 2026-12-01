@@ -121,3 +121,16 @@ export function secretAt(el) {
   }
   return null
 }
+
+// Every secret on the page right now, with the element it hides behind.
+export function allSecrets() {
+  const ro = document.documentElement.lang === 'ro'
+  const out = []
+  for (const img of document.querySelectorAll('img[src*="/shots/"]')) {
+    const m = img.getAttribute('src').match(/\/shots\/([^/]+)\/([^/.]+)\./)
+    const k = m && m[1] + '/' + m[2]
+    if (k && SHOTS[k] && (!img.checkVisibility || img.checkVisibility({ opacityProperty: true }))) out.push({ id: 'shot:' + k, anchor: img, text: SHOTS[k][ro ? 1 : 0] })
+  }
+  for (const s of ELEMENTS) for (const anchor of document.querySelectorAll(s.sel)) out.push({ id: s.id, anchor, text: ro ? s.ro : s.en })
+  return out
+}

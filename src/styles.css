@@ -143,6 +143,26 @@ html.party .secret-toast { display: none; }
 .secret-toast { font-family: var(--mono); font-weight: 500; }
 .secret-toast::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
 
+.xray-full, .xray-notes { position: fixed; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.45s var(--ease), visibility 0s 0.45s; }
+.xray-full { z-index: 48; width: 100vw; height: 100vh; }
+.xray-notes { z-index: 49; }
+html.xray-on .xray-full, html.xray-on .xray-notes { opacity: 1; visibility: visible; transition: opacity 0.45s var(--ease); }
+.xray-note {
+  position: absolute; left: 0; top: 0; width: 260px; text-align: center; white-space: pre-line; padding: 12px 14px;
+  background: rgba(6, 8, 12, 0.86); border: 1px solid rgba(120, 170, 255, 0.35); border-radius: 12px;
+  box-shadow: 0 0 32px -6px rgba(110, 170, 255, 0.45);
+  font-size: var(--fs-title); line-height: 1.4; font-weight: 500; letter-spacing: -0.01em; color: #e9f1ff;
+  text-shadow: 0 0 14px rgba(110, 170, 255, 0.55);
+}
+.xray-note::first-line { color: var(--accent-on-ink); }
+.xray-toggle {
+  position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 60; min-height: 44px; padding: 0 16px;
+  border-radius: 999px; border: 1px solid rgba(120, 170, 255, 0.35); background: #06080c; color: #9cc4ff; cursor: pointer;
+  font-family: var(--mono); font-weight: 500; box-shadow: 0 0 0 0 rgba(110, 170, 255, 0.4); transition: box-shadow 0.3s, border-color 0.3s;
+}
+.xray-toggle:hover { border-color: #9cc4ff; box-shadow: 0 0 24px -4px rgba(110, 170, 255, 0.6); }
+html.xray-on .xray-toggle { color: #fff; border-color: #9cc4ff; }
+
 /* ── Konami party ─────────────────────────────────────────────────────── */
 @keyframes party { 0% { --accent: #d6303f; } 17% { --accent: #f59e0b; } 33% { --accent: #16a34a; } 50% { --accent: #0ea5e9; } 67% { --accent: #6366f1; } 83% { --accent: #db2777; } }
 html.party { animation: party 1.2s steps(1) infinite; }
