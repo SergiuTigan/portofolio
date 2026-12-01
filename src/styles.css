@@ -99,6 +99,10 @@ dl, dd { margin: 0; }
 .lead { color: var(--soft); max-width: 58ch; text-wrap: pretty; }
 .muted, .soft { color: var(--soft); }
 
+/* ── cursor field: lattice revealed and bent around the pointer ───────── */
+.cursor-field { position: fixed; inset: 0; z-index: 60; pointer-events: none; mix-blend-mode: difference; }
+.cursor-field canvas { width: 100% !important; height: 100% !important; display: block; }
+
 /* ── buttons ─────────────────────────────────────────────────────────── */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
