@@ -9,9 +9,10 @@
 // lens squeezes those pixels out of the middle into dots around the rim.
 // Fine pointers only; touch and reduced motion never load it.
 import { useEffect } from 'react'
-import { secretAt } from '../lib/secrets.js'
+import { secretAt, SECRET_TOTAL } from '../lib/secrets.js'
 
 const R = 118            // lens radius, px
+const NOTE_W = 250       // width of a hidden note
 const SNAP = R * 4       // repainted square around the pointer
 const CELL = 4           // pixel size of the dots
 const NO_LENS = 'input, textarea, select, .hero-mark, dialog, .demo-scope'
@@ -125,6 +126,28 @@ function paint(g, x0, y0, size, skip) {
   g.restore()
 }
 
+// found secrets, kept per browser
+const KEY = 'xray-found'
+export const foundSecrets = () => { try { return new Set(JSON.parse(localStorage.getItem(KEY) || '[]')) } catch { return new Set() } }
+function markFound(id) {
+  const f = foundSecrets()
+  if (f.has(id)) return
+  f.add(id)
+  try { localStorage.setItem(KEY, JSON.stringify([...f])) } catch {}
+  window.dispatchEvent(new CustomEvent('xray-found', { detail: f.size }))
+  const ro = document.documentElement.lang === 'ro'
+  const all = f.size >= SECRET_TOTAL
+  const toast = document.createElement('div')
+  toast.className = 'secret-toast'
+  toast.setAttribute('role', 'status')
+  toast.textContent = all
+    ? (ro ? `Toate ${SECRET_TOTAL}. Bine, ești angajat. Stai, asta era replica mea.` : `All ${SECRET_TOTAL}. Fine, you’re hired. Wait, that’s my line.`)
+    : (ro ? `Secret găsit · ${f.size} / ${SECRET_TOTAL}` : `Secret found · ${f.size} / ${SECRET_TOTAL}`)
+  document.querySelectorAll('.secret-toast').forEach(t => t.remove())
+  document.body.appendChild(toast)
+  setTimeout(() => toast.remove(), all ? 7000 : 2600)
+}
+
 export default function XRay() {
   useEffect(() => {
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
@@ -136,7 +159,8 @@ export default function XRay() {
     back.setAttribute('aria-hidden', 'true')
     back.innerHTML = '<div class="xray-secret"></div>'
     const xSecret = back.firstChild
-    let lines = 1, linesTo = 1, hole = 0.52, holeTo = 0.52, anchor = null
+    let lines = 1, linesTo = 1, hole = 0.52, holeTo = 0.52, anchor = null, secretId = null, seen = 0, last = performance.now()
+    const spots = new WeakMap() // where each note hides on a big element, fixed for the visit
     // the parting pixels in front
     const lens = document.createElement('canvas')
     lens.className = 'xray-lens'
@@ -179,13 +203,22 @@ export default function XRay() {
       snapAt = performance.now(); dirty = false
     }
 
+    let noteX = 0, noteY = 0
     const place = () => {
       const x = ptr.x - R, y = ptr.y - R
       lens.style.transform = back.style.transform = `translate3d(${x}px, ${y}px, 0)`
       if (anchor) { // the note sits still on its element; the lens only uncovers it
         const r = anchor.getBoundingClientRect()
-        xSecret.style.transform = `translate3d(${r.left + r.width / 2 - x}px, ${r.top + r.height / 2 - y}px, 0) translate(-50%, -50%)`
-        xSecret.style.width = Math.min(440, Math.max(240, r.width)) + 'px'
+        let spot = spots.get(anchor)
+        if (!spot) {
+          // small element: centred. Big one: somewhere inside it, to be found
+          const big = r.width > 340 || r.height > 220
+          const mx = Math.min(0.5, (NOTE_W / 2 + 16) / r.width), my = Math.min(0.5, 80 / r.height)
+          spot = big ? { fx: mx + Math.random() * (1 - 2 * mx), fy: my + Math.random() * (1 - 2 * my) } : { fx: 0.5, fy: 0.5 }
+          spots.set(anchor, spot)
+        }
+        noteX = r.left + r.width * spot.fx; noteY = r.top + r.height * spot.fy
+        xSecret.style.transform = `translate3d(${noteX - x}px, ${noteY - y}px, 0) translate(-50%, -50%)`
       }
       back.style.opacity = Math.min(1, s * 1.4)
     }
@@ -209,6 +242,10 @@ export default function XRay() {
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
       place()
+      // found it: the hole has sat on the note for a moment
+      const dt = now - last; last = now
+      if (anchor && s > 0.75 && Math.hypot(ptr.x - noteX, ptr.y - noteY) < 62) { seen += dt; if (seen > 450 && secretId) { markFound(secretId); secretId = null } }
+      else seen = 0
       raf = requestAnimationFrame(tick) // the dots shimmer while the lens is open
     }
     const loop = () => { if (!raf) raf = requestAnimationFrame(tick) }
@@ -220,6 +257,7 @@ export default function XRay() {
       want = !t || t.closest(NO_LENS) ? 0 : found ? 1 : t.closest(CLICK) ? 0.55 : 1
       if ((found?.anchor ?? null) !== anchor) {
         anchor = found?.anchor ?? null
+        secretId = found?.id ?? null; seen = 0
         xSecret.textContent = found?.text ?? ''
         back.classList.toggle('has-secret', !!found)
       }
