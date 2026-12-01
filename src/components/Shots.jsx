@@ -7,9 +7,18 @@ import { useLang } from '../lib/i18n.jsx'
 
 export const shotsFor = id => SHOTS[id] || []
 
-export function Frame({ shot, eager = false, host }) {
+// smaller copies made by scripts/shot-sizes.sh: web shots at 800/1200, phones and panels at 400
+function srcSetFor(shot) {
+  const b = shot.src.replace(/\.webp$/, '')
+  if (shot.w >= 1600) return `${b}-800.webp 800w, ${b}-1200.webp 1200w, ${shot.src} ${shot.w}w`
+  if (shot.w >= 600) return `${b}-400.webp 400w, ${shot.src} ${shot.w}w`
+  return undefined
+}
+
+export function Frame({ shot, eager = false, host, sizes }) {
   const { L } = useLang()
-  const img = <img src={shot.src} width={shot.w} height={shot.h} alt={L(shot.cap)} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  const wide = shot.kind === 'web'
+  const img = <img src={shot.src} srcSet={srcSetFor(shot)} sizes={sizes || (wide ? '(max-width: 720px) 84vw, 860px' : '(max-width: 720px) 42vw, 250px')} width={shot.w} height={shot.h} alt={L(shot.cap)} loading={eager ? 'eager' : 'lazy'} decoding="async" />
   if (shot.kind === 'phone') return <span className="frame frame-phone">{img}</span>
   if (shot.kind === 'panel') return <span className="frame frame-panel">{img}</span>
   return (
@@ -37,7 +46,7 @@ export function Gallery({ id, host }) {
       <div className="gallery-strip" ref={strip}>
         {shots.map((s, i) => (
           <figure key={s.src} className={'g-item g-' + s.kind}>
-            <button className="g-btn" onClick={() => setOpen(i)} aria-label={L(T('Enlarge: ', 'Mărește: ')) + L(s.cap)}>
+            <button className="g-btn" onClick={() => setOpen(i)} title={L(T('Enlarge', 'Mărește'))}>
               <Frame shot={s} host={host} />
             </button>
             <figcaption>{L(s.cap)}</figcaption>
@@ -85,7 +94,7 @@ export function Lightbox({ shots, index, onIndex, host }) {
     <dialog ref={ref} className="lightbox" onClose={() => onIndex(-1)} onClick={e => { if (e.target === ref.current) onIndex(-1) }}>
       {s && (
         <div className="lb-in">
-          <div className={'lb-img lb-' + s.kind}><Frame shot={s} host={host} eager /></div>
+          <div className={'lb-img lb-' + s.kind}><Frame shot={s} host={host} eager sizes={s.kind === 'web' ? '94vw' : '50vh'} /></div>
           <div className="lb-bar">
             <span>{L(s.cap)}</span>
             <span className="muted num">{index + 1} / {shots.length}</span>

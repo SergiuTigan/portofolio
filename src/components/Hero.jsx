@@ -43,7 +43,7 @@ export default function Hero({ onJump }) {
         <div className="hero-top">
         <div className="hero-copy">
         <p className="hero-who">
-          <img src="/me.jpg" alt="" width="48" height="48" />
+          <img src="/me-96.webp" alt="" width="48" height="48" />
           <span>{L(T('Sergiu Țigan, senior frontend engineer in Cluj-Napoca. Available for remote contracts.', 'Sergiu Țigan, senior frontend engineer în Cluj-Napoca. Disponibil pentru contracte remote.'))}</span>
         </p>
         <h1 id="hero-h" className="hero-h">

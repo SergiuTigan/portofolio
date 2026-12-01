@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { CASES, APPS, T } from '../data.js'
 import { ORDER } from '../lib/meta.js'
 import { useLang } from '../lib/i18n.jsx'
-import Demo from '../Demo.jsx'
+import { lazy, Suspense } from 'react'
+// the interactive demos are the heaviest code on the site: only case pages load them
+const Demo = lazy(() => import('../Demo.jsx'))
 import { Gallery, shotsFor } from '../components/Shots.jsx'
 
 
@@ -108,7 +110,7 @@ export default function Case({ id, onOpen, onHome }) {
             <section id="s-demo">
               <h2>{L(titles.demo)}</h2>
               <p className="note">{L(c.demoNote)}</p>
-              <Demo kind={c.demo} lang={lang} chrome={c.client.toLowerCase().split(' ')[0] + ' demo'} />
+              <Suspense fallback={<div className="demo-wait" />}><Demo kind={c.demo} lang={lang} chrome={c.client.toLowerCase().split(' ')[0] + ' demo'} /></Suspense>
             </section>
           )}
 
