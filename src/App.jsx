@@ -8,6 +8,7 @@ import { ORDER } from './lib/meta.js'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 import PixelLens from './components/PixelLens.jsx'
+import Cursor from './components/Cursor.jsx'
 import Home from './pages/Home.jsx'
 import Case from './pages/Case.jsx'
 
@@ -71,6 +72,7 @@ export default function App() {
         : <Case key={route.id} id={route.id} onOpen={openCase} onHome={goHome} />}
       <Footer />
       <PixelLens />
+      <Cursor />
     </LangContext.Provider>
   )
 }
