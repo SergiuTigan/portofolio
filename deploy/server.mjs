@@ -2,6 +2,7 @@
 // runs the contact endpoint (api/contact.js, unchanged) and reproduces the
 // rewrites/redirect/headers that vercel.json declared.
 import http from 'node:http'
+import { brotliCompressSync, gzipSync, constants as Z } from 'node:zlib'
 import { readFile, stat } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
 import contact from '../api/contact.js'
@@ -31,11 +32,29 @@ async function fileAt(path) {
   return null
 }
 
-async function send(res, file, status = 200) {
-  const headers = { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' }
+// text responses are compressed once and kept in memory (the build never changes at runtime)
+const COMPRESSIBLE = /\.(html|js|mjs|css|json|svg|txt|xml)$/
+const packed = new Map()
+function pack(file, body, enc) {
+  const key = enc + ':' + file
+  if (!packed.has(key)) packed.set(key, enc === 'br' ? brotliCompressSync(body, { params: { [Z.BROTLI_PARAM_QUALITY]: 11 } }) : gzipSync(body, { level: 9 }))
+  return packed.get(key)
+}
+
+async function send(res, file, status = 200, req) {
+  const headers = { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', Vary: 'Accept-Encoding' }
   if (file.includes('/assets/')) headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+  else if (/\.(webp|png|jpg|svg|pdf|woff2)$/.test(file)) headers['Cache-Control'] = 'public, max-age=604800'
+  else if (file.endsWith('.html')) headers['Cache-Control'] = 'public, max-age=0, must-revalidate'
+  let body = await readFile(file)
+  const accept = req?.headers['accept-encoding'] || ''
+  if (COMPRESSIBLE.test(file) && body.length > 1024) {
+    const enc = /\bbr\b/.test(accept) ? 'br' : /\bgzip\b/.test(accept) ? 'gzip' : null
+    if (enc) { body = pack(file, body, enc); headers['Content-Encoding'] = enc }
+  }
+  headers['Content-Length'] = body.length
   res.writeHead(status, headers)
-  res.end(await readFile(file))
+  res.end(body)
 }
 
 // Minimal Vercel-style req/res for the serverless handler.
@@ -60,9 +79,11 @@ http.createServer(async (req, res) => {
     if (path === '/bg-sezon15') { res.writeHead(307, { Location: '/bg-sezon15/' + url.search }); return res.end() }
 
     const file = await fileAt(path)
-    if (file) return await send(res, file)
+    if (file) return await send(res, file, 200, req)
     if (path.startsWith('/bg-sezon15/')) { res.writeHead(404); return res.end('Not found') }
-    return await send(res, join(ROOT, 'index.html')) // SPA fallback
+    // every real page is prerendered to its own file; anything else is a real 404
+    // (the 404 page still boots the app, which shows the home page)
+    return await send(res, join(ROOT, '404.html'), 404, req)
   } catch (e) {
     console.error(e)
     if (!res.headersSent) res.writeHead(500)

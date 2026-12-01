@@ -5,6 +5,7 @@ import { CASES } from './data.js'
 import { LangContext, loadLang, saveLang } from './lib/i18n.jsx'
 import { useRoute } from './lib/router.js'
 import { ORDER } from './lib/meta.js'
+import { metaFor } from './lib/seo.js'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 import XRay from './components/XRay.jsx'
@@ -12,22 +13,27 @@ import Cursor from './components/Cursor.jsx'
 import Home from './pages/Home.jsx'
 import Case from './pages/Case.jsx'
 
-const HOME_TITLE = 'Sergiu Țigan — Senior Frontend Engineer, builds whole products'
-
-export default function App() {
-  const [lang, setLangState] = useState(loadLang)
-  const [route, navigate] = useRoute()
+// `path` and `lang` are given when prerendering (no window); the browser reads its own.
+export default function App({ path, lang: initialLang }) {
+  const [lang, setLangState] = useState(() => initialLang || loadLang())
+  const [route, navigate] = useRoute(path)
 
   const setLang = l => { setLangState(l); saveLang(l) }
 
   useEffect(() => { document.documentElement.lang = lang }, [lang])
 
-  // title + canonical per route
+  // title, description, canonical and social tags follow the route (the first
+  // load already has them from the prerendered HTML)
   useEffect(() => {
-    const c = route.view === 'case' && CASES.find(x => x.id === route.id)
-    document.title = c ? `${c.client} — Sergiu Țigan` : HOME_TITLE
-    const canon = document.querySelector('link[rel="canonical"]')
-    if (canon) canon.setAttribute('href', 'https://sergiu.tigan.dev' + (c ? '/work/' + c.id : '/'))
+    const m = metaFor(route.view === 'case' ? '/work/' + route.id : '/')
+    document.title = m.title
+    const set = (sel, attr, v) => document.querySelector(sel)?.setAttribute(attr, v)
+    set('link[rel="canonical"]', 'href', m.url)
+    set('meta[name="description"]', 'content', m.description)
+    set('meta[property="og:title"]', 'content', m.title)
+    set('meta[property="og:description"]', 'content', m.description)
+    set('meta[property="og:url"]', 'content', m.url)
+    set('meta[property="og:image"]', 'content', m.image)
   }, [route])
 
   // unknown /work/<id> → home, replacing the bad entry

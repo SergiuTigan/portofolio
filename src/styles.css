@@ -5,6 +5,10 @@
    Exactly three sizes: display, title, body. Hierarchy comes from weight and
    colour, never from a fourth size. */
 
+/* Geist and Geist Mono, self-hosted (SIL OFL) — no third-party request in the critical path */
+@font-face { font-family: 'Geist'; src: url('/fonts/Geist-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('/fonts/GeistMono-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+
 :root {
   --bg: #f3f4f6;
   --surface: #ffffff;
@@ -546,3 +550,4 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+.demo-wait { min-height: 520px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }

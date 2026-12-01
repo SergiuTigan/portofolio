@@ -2,7 +2,7 @@
 // hashes are promoted to real paths so old links keep working.
 import { useCallback, useEffect, useState } from 'react'
 
-export function parsePath(pathname = window.location.pathname, hash = window.location.hash) {
+export function parsePath(pathname = typeof window !== 'undefined' ? window.location.pathname : '/', hash = typeof window !== 'undefined' ? window.location.hash : '') {
   const h = hash.match(/^#\/case\/([\w-]+)/)
   if (h) return { view: 'case', id: h[1] }
   const m = pathname.match(/^\/work\/([\w-]+)\/?$/)
@@ -10,8 +10,8 @@ export function parsePath(pathname = window.location.pathname, hash = window.loc
   return { view: 'home', id: null }
 }
 
-export function useRoute() {
-  const [route, setRoute] = useState(() => parsePath())
+export function useRoute(initialPath) {
+  const [route, setRoute] = useState(() => initialPath ? parsePath(initialPath, '') : parsePath())
 
   useEffect(() => {
     // promote legacy hash links to a clean path — on load and whenever the hash changes

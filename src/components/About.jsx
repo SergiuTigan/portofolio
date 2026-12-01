@@ -12,7 +12,7 @@ export default function About() {
     <section id="about" className="about" aria-labelledby="about-h">
       <div className="wrap about-grid">
         <figure className="about-photo">
-          <img src="/me.jpg" alt="Sergiu Țigan" width="1200" height="1200" loading="lazy" />
+          <img src="/me-800.webp" alt="Sergiu Țigan" width="800" height="800" loading="lazy" decoding="async" />
         </figure>
         <div>
           <h2 id="about-h">{L(T('How I work', 'Cum lucrez'))}</h2>
