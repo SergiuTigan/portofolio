@@ -3,6 +3,7 @@ import { T } from '../data.js'
 import { PRODUCTS } from '../products.js'
 import { useLang } from '../lib/i18n.jsx'
 import { Frame, shotsFor } from './Shots.jsx'
+import HeroMark from './HeroMark.jsx'
 
 const DWELL = 6000
 
@@ -39,6 +40,8 @@ export default function Hero({ onJump }) {
   return (
     <section className="hero" aria-labelledby="hero-h">
       <div className="wrap">
+        <div className="hero-top">
+        <div className="hero-copy">
         <p className="hero-who">
           <img src="/me.jpg" alt="" width="48" height="48" />
           <span>{L(T('Sergiu Țigan, senior frontend engineer in Cluj-Napoca. Available for remote contracts.', 'Sergiu Țigan, senior frontend engineer în Cluj-Napoca. Disponibil pentru contracte remote.'))}</span>
@@ -50,18 +53,21 @@ export default function Hero({ onJump }) {
         </h1>
         <div className="hero-row">
           <p className="lead">{L(T(
-            'Eight years of Angular for automotive, banking and compliance teams. Alongside that I design, build and operate my own products — backend, web, iOS, Android, plugins, extensions — and keep them running for real users.',
-            'Opt ani de Angular pentru echipe din automotive, banking și conformitate. În paralel proiectez, construiesc și operez propriile produse — backend, web, iOS, Android, pluginuri, extensii — și le țin în funcțiune pentru utilizatori reali.'
+            'Eight years of Angular for automotive, banking and compliance teams. Alongside that I design, build and operate my own products — backend, web, iOS, Android, browser extensions — and keep them running for real users.',
+            'Opt ani de Angular pentru echipe din automotive, banking și conformitate. În paralel proiectez, construiesc și operez propriile produse — backend, web, iOS, Android, extensii de browser — și le țin în funcțiune pentru utilizatori reali.'
           ))}</p>
           <div className="hero-cta">
             <button className="btn btn-signal" onClick={() => onJump('products')}>{L(T('Look at the products', 'Vezi produsele'))}</button>
             <button className="btn btn-line" onClick={() => onJump('contact')}>{L(T('Hire me for a contract', 'Angajează-mă pe contract'))}</button>
           </div>
         </div>
+        </div>
+        <HeroMark />
+        </div>
 
         {p && (
           <div className="stage-wrap" ref={root} onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
-            <div className="stage" style={{ '--pc': p.color }}>
+            <div className="stage">
               {staged.map((s, n) => (
                 <div key={s.id} className={'stage-scene' + (n === i ? ' on' : '')} aria-hidden={n !== i}>
                   {s.trio
@@ -75,7 +81,7 @@ export default function Hero({ onJump }) {
             </div>
             <div className="dock" role="tablist" aria-label={L(T('Products', 'Produse'))}>
               {staged.map((s, n) => (
-                <button key={s.id} role="tab" aria-selected={n === i} className={'dock-item' + (n === i ? ' on' : '')} style={{ '--pc': s.color }} onClick={() => pick(n)}>
+                <button key={s.id} role="tab" aria-selected={n === i} className={'dock-item' + (n === i ? ' on' : '')} onClick={() => pick(n)}>
                   <span className="dock-name">{s.name}</span>
                   <span className="dock-kind">{L(s.kind)}</span>
                   {n === i && auto && !hold && <span className="dock-timer" style={{ animationDuration: DWELL + 'ms' }} aria-hidden />}

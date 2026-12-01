@@ -7,7 +7,7 @@ export default function Footer() {
   return (
     <footer className="ftr">
       <div className="wrap ftr-in">
-        <Logo size={20} />
+        <Logo size={16} />
         <span>© 2026 Sergiu-Marian Țigan, Next Level Tech SRL</span>
         <span className="muted">{L(T('Screenshots use invented data. React and Vite, no CSS framework.', 'Screenshoturile folosesc date inventate. React și Vite, fără framework CSS.'))}</span>
         <span className="right">

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sergiu-Marian Țigan — Resume</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #15171c;
+    --soft: #4a4f59;
+    --muted: #5b606b;
+    --red: #d6303f;
+    --red-tint: #fbeced;
+    --line: #dcdfe4;
+    --side: #f3f4f6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @page { size: A4; margin: 0; }
+  html, body { background: #fff; }
+  body { font-family: 'Geist', sans-serif; color: var(--ink); font-size: 9px; line-height: 1.45; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  a { color: inherit; text-decoration: none; }
+
+  .page { width: 210mm; height: 297mm; display: grid; grid-template-columns: 61mm 1fr; overflow: hidden; page-break-after: always; position: relative; }
+  .page:last-child { page-break-after: auto; }
+  .page::before { content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 3.2mm; background: var(--red); }
+
+  /* sidebar */
+  .side { background: var(--side); padding: 13mm 7mm 10mm 9mm; border-right: 1px solid var(--line); }
+  .photo { width: 32mm; height: 32mm; border-radius: 50%; overflow: hidden; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--red); margin: 0 auto 5mm; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .side h2 { font-family: 'Geist', sans-serif; font-weight: 700; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--red); margin: 4.6mm 0 2.2mm; display: flex; align-items: center; gap: 6px; }
+  .side h2::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  .side h2:first-of-type { margin-top: 0; }
+  .contact div { display: flex; gap: 7px; align-items: baseline; margin-bottom: 3px; font-size: 9px; word-break: break-word; }
+  .contact .lbl { font-family: 'Geist', sans-serif; font-weight: 700; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); width: 15.5mm; flex-shrink: 0; }
+  .sk { margin-bottom: 2mm; }
+  .sk h3 { font-family: 'Geist', sans-serif; font-weight: 700; font-size: 9px; margin-bottom: 1.4mm; }
+  .tags { display: flex; flex-wrap: wrap; gap: 3px; }
+  .tags span { background: #fff; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; line-height: 1.5; font-size: 9px; color: var(--soft); white-space: nowrap; }
+  .tags span.hot { border-color: var(--red); color: var(--red); font-weight: 600; background: var(--red-tint); }
+  .row { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px dashed var(--line); font-size: 9px; }
+  .row:last-child { border-bottom: 0; }
+  .row span:last-child { color: var(--muted); }
+  .edu b { font-family: 'Geist', sans-serif; font-size: 9px; display: block; }
+  .edu span { color: var(--muted); font-size: 9px; }
+
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6mm; }
+  .mark { width: 13mm; height: 13mm; flex: none; }
+  /* main */
+  .main { padding: 13mm 12mm 9mm 9mm; }
+  h1 { font-family: 'Geist', sans-serif; font-weight: 600; font-size: 28px; line-height: 1; letter-spacing: -0.035em; }
+  h1 em { font-style: normal; color: var(--red); }
+  .role { font-family: 'Geist', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--soft); margin-top: 6px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px; margin: 4mm 0 3.6mm; }
+  .meta span { font-family: 'Geist', sans-serif; font-weight: 600; font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid var(--ink); border-radius: 20px; padding: 2px 8px; }
+  .meta span.hl { background: var(--red); border-color: var(--red); color: #fff; }
+  .summary { font-size: 9px; line-height: 1.6; color: var(--soft); }
+  .summary b { color: var(--ink); font-weight: 600; }
+  .main h2 { font-family: 'Geist', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; margin: 5mm 0 3mm; display: flex; align-items: center; gap: 8px; }
+  .main h2::before { content: ''; width: 9px; height: 9px; background: var(--red); transform: rotate(45deg); flex-shrink: 0; }
+  .main h2::after { content: ''; flex: 1; height: 1.5px; background: var(--ink); }
+  .main h2:first-child { margin-top: 0; }
+
+  .job { position: relative; padding-left: 12px; margin-bottom: 3.4mm; break-inside: avoid; }
+  .job::before { content: ''; position: absolute; left: 0; top: 3px; bottom: 1px; width: 2px; background: var(--red); border-radius: 2px; }
+  .job.quiet::before { background: var(--line); }
+  .jh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .jh h3 { font-family: 'Geist', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: -0.01em; }
+  .jh h3 span { font-weight: 500; color: var(--muted); font-size: 11px; }
+  .dates { font-family: 'Geist Mono', monospace; font-weight: 700; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: var(--soft); }
+  .stack { font-size: 9px; color: var(--red); font-weight: 600; margin: 1px 0 3px; }
+  .lead { color: var(--soft); margin-bottom: 2px; }
+  ul { list-style: none; }
+  li { position: relative; padding-left: 11px; margin-bottom: 1.8px; color: var(--soft); }
+  li::before { content: ''; position: absolute; left: 1px; top: 5.4px; width: 4px; height: 4px; background: var(--red); transform: rotate(45deg); }
+  li b { color: var(--ink); font-weight: 600; }
+  .sub { margin: 2.4mm 0 0 0; padding: 2.2mm 0 0 0; border-top: 1px dashed var(--line); }
+  .sub:first-of-type { border-top: 0; padding-top: 0; }
+  .sub .jh h3 { font-size: 11px; }
+  .client { display: inline-block; font-family: 'Geist', sans-serif; font-weight: 700; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red); background: var(--red-tint); border-radius: 3px; padding: 1px 5px; margin-left: 4px; vertical-align: 1px; }
+
+  /* projects */
+  .proj { border: 1px solid var(--line); border-radius: 6px; padding: 3mm 3.6mm; margin-bottom: 2.8mm; break-inside: avoid; }
+  .proj.feature { border-color: var(--red); background: linear-gradient(180deg, var(--red-tint), #fff 60%); }
+  .ph { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .ph h3 { font-family: 'Geist', sans-serif; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: -0.005em; }
+  .ph h3 small { font-family: 'Geist', sans-serif; font-weight: 500; text-transform: none; font-size: 9px; color: var(--muted); margin-left: 4px; letter-spacing: 0; }
+  .ph a { font-family: 'Geist', sans-serif; font-weight: 700; font-size: 9px; color: var(--red); letter-spacing: 0.04em; }
+  .status { font-family: 'Geist', sans-serif; font-weight: 700; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: #fff; background: var(--ink); border-radius: 3px; padding: 1px 5px; margin: 1.4mm 0 1.6mm; display: inline-block; }
+  .proj.feature .status { background: var(--red); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2.8mm; }
+  .grid2 .proj { margin-bottom: 0; }
+  .figs { display: flex; gap: 12px; margin-top: 2mm; }
+  .figs div { font-size: 9px; color: var(--muted); line-height: 1.2; }
+  .figs b { display: block; font-family: 'Geist Mono', monospace; font-weight: 700; font-size: 11px; color: var(--red); }
+</style>
+</head>
+<body>
+
+<!-- ======================= PAGE 1 ======================= -->
+<section class="page">
+  <aside class="side">
+    <div class="photo"><img src="me-crop.jpg" alt="Sergiu-Marian Țigan"></div>
+
+    <h2>Contact</h2>
+    <div class="contact">
+      <div><span class="lbl">Phone</span><span>+40 740 014 666</span></div>
+      <div><span class="lbl">Email</span><a href="mailto:sergiu@tigan.dev">sergiu@tigan.dev</a></div>
+      <div><span class="lbl">Portfolio</span><a href="https://sergiu.tigan.dev">sergiu.tigan.dev</a></div>
+      <div><span class="lbl">LinkedIn</span><a href="https://linkedin.com/in/sergiu-tigan">in/sergiu-tigan</a></div>
+      <div><span class="lbl">GitHub</span><a href="https://github.com/SergiuTigan">SergiuTigan</a></div>
+    </div>
+
+    <h2>Skills</h2>
+    <div class="sk"><h3>Frontend</h3><div class="tags">
+      <span class="hot">Angular 8–21</span><span class="hot">TypeScript</span><span class="hot">NgRx</span><span>RxJS</span><span>Signals</span><span>Standalone</span><span>Zoneless</span><span>React</span><span>Next.js</span><span>SCSS</span><span>Tailwind</span>
+    </div></div>
+    <div class="sk"><h3>Architecture</h3><div class="tags">
+      <span class="hot">Design systems &amp; tokens</span><span class="hot">Micro-frontends</span><span>Module Federation</span><span>Nx monorepos</span><span>White-label / multi-brand</span><span>Web Components</span><span>SystemJS</span><span>SSR</span>
+    </div></div>
+    <div class="sk"><h3>Backend &amp; Data</h3><div class="tags">
+      <span>Node.js</span><span>NestJS</span><span>PostgreSQL</span><span>Prisma</span><span>Redis</span><span>REST</span><span>GraphQL</span><span>Socket.IO</span><span>Java</span><span>Micronaut</span>
+    </div></div>
+    <div class="sk"><h3>Testing</h3><div class="tags">
+      <span>Jasmine</span><span>Karma</span><span>Jest</span><span>Playwright</span><span>Unit · integration · e2e</span>
+    </div></div>
+    <div class="sk"><h3>Delivery &amp; Tooling</h3><div class="tags">
+      <span>Git</span><span>CI/CD</span><span>Azure DevOps</span><span>Argo CD</span><span>Docker</span><span>GitHub CLI</span><span>Bash &amp; Node.js CLI tools</span><span>Agile / Scrum</span>
+    </div></div>
+    <div class="sk"><h3>UI</h3><div class="tags">
+      <span>Angular Material</span><span>Ag-Grid</span><span>Highcharts</span><span>Storybook</span><span>Figma</span><span>WCAG</span><span>PWA</span><span>i18n</span>
+    </div></div>
+    <div class="sk"><h3>Mobile</h3><div class="tags">
+      <span>SwiftUI</span><span>Jetpack Compose</span>
+    </div></div>
+
+    <h2>Languages</h2>
+    <div class="row"><span>Romanian</span><span>Native</span></div>
+    <div class="row"><span>English</span><span>Professional</span></div>
+    <div class="row"><span>German</span><span>Limited</span></div>
+
+    <h2>Education</h2>
+    <div class="edu"><b>B.Sc. Informatics</b><span>Politehnica University of Timișoara · 2011–2014</span></div>
+  </aside>
+
+  <main class="main">
+    <div class="head"><div>
+    <h1>Sergiu-Marian<br><em>Țigan</em></h1>
+    <div class="role">Senior Frontend Engineer — Angular</div>
+    </div><svg class="mark" viewBox="0 0 128 128" aria-label="Sergiu Țigan"><rect width="128" height="128" rx="28" fill="#15171c"/><g transform="translate(13.5 86) scale(0.8)"><path fill="#fff" d="M35.50 1.60L35.50 1.60Q21.70 1.60 13.85 -5.20Q6.00 -12.00 5.20 -23.40L5.20 -23.40L20.50 -24.10Q21.40 -17.80 25.10 -14.40Q28.80 -11.00 35.70 -11.00L35.70 -11.00Q41.30 -11.00 44.45 -13.05Q47.60 -15.10 47.60 -19.20L47.60 -19.20Q47.60 -21.70 46.40 -23.55Q45.20 -25.40 41.80 -26.95Q38.40 -28.50 31.80 -30.00L31.80 -30.00Q22.70 -32.10 17.15 -34.70Q11.60 -37.30 9.10 -41.25Q6.60 -45.20 6.60 -51.20L6.60 -51.20Q6.60 -57.50 9.75 -62.35Q12.90 -67.20 18.90 -69.90Q24.90 -72.60 33.20 -72.60L33.20 -72.60Q42.00 -72.60 48.10 -69.50Q54.20 -66.40 57.60 -61.00Q61.00 -55.60 61.80 -48.60L61.80 -48.60L46.60 -47.80Q46.00 -53.30 42.55 -56.65Q39.10 -60.00 33.00 -60.00L33.00 -60.00Q27.80 -60.00 24.85 -57.70Q21.90 -55.40 21.90 -51.70L21.90 -51.70Q21.90 -49.10 23.20 -47.35Q24.50 -45.60 27.70 -44.30Q30.90 -43.00 36.70 -41.80L36.70 -41.80Q46.60 -39.80 52.30 -36.75Q58.00 -33.70 60.45 -29.50Q62.90 -25.30 62.90 -19.90L62.90 -19.90Q62.90 -13.30 59.55 -8.45Q56.20 -3.60 50.05 -1.00Q43.90 1.60 35.50 1.60ZM99.70 0.00L84.40 0.00L84.40 -58.20L63.20 -58.20L63.20 -71.00L121.00 -71.00L121.00 -58.20L99.70 -58.20L99.70 0.00Z"/><path fill="#d6303f" d="M92.60 25.30L83.80 25.30L89.00 16.50L85.50 16.50L85.50 4.90L98.50 4.90L98.50 15.40L92.60 25.30Z"/></g></svg></div>
+    <div class="meta">
+      <span>Cluj-Napoca, Romania · CET</span>
+      <span>Remote · 4+ h overlap US Eastern</span>
+      <span class="hl">Independent contractor · B2B</span>
+    </div>
+    <p class="summary">
+      Senior frontend engineer with <b>8+ years specialized in Angular</b>, shipping production systems across regulated,
+      high-stakes industries — <b>banking, automotive, regulatory compliance</b> and high-traffic consumer platforms.
+      I architect <b>multi-brand and micro-frontend platforms</b> — design systems, white-label theming, Module Federation,
+      Nx monorepos — and own features end to end, from stakeholder conversations to production. Outside client work I
+      design, build and run my own products, including a multi-tenant platform used daily by a confectionery business and
+      an app with ~250 daily users. Equally comfortable as one of many or as the sole frontend engineer on a
+      mission-critical app. Engaging through my own Romanian company — no payroll, benefits or visa overhead.
+    </p>
+
+    <h2>Experience</h2>
+
+    <div class="job">
+      <div class="jh"><h3>Confidential Client <span>— white-label consumer platform · regulated industry (NDA)</span></h3><span class="dates">Jun 2025 — Present</span></div>
+      <div class="stack">Angular 21 · Signals · Zoneless · NgRx · RxJS · Angular Material · SCSS · PWA · i18n · Azure DevOps · Argo CD</div>
+      <ul>
+        <li>Core frontend of a white-label platform serving <b>10 brands across regulated European markets</b>, in a modular Angular architecture built for multi-brand scale.</li>
+        <li>Built and maintain a <b>custom design system</b> — tokens, theming (palettes, typography, layout) and a shared component library — so a new brand is onboarded with minimal code changes.</li>
+        <li>Own key feature areas — user pages, gamification, payment flows — with complex real-time state; mobile-first, PWA, i18n.</li>
+        <li>Built an automated <b>pre-PR code-review pipeline</b> (Claude Code + GitHub CLI) that flags anti-patterns before human review — <b>~80% faster review turnaround</b>.</li>
+      </ul>
+    </div>
+
+    <div class="job">
+      <div class="jh"><h3>Exadel <span>— Compliance Cockpit · regulatory compliance</span></h3><span class="dates">Mar — Sep 2025</span></div>
+      <div class="stack">Angular 18 · NgRx · RxJS · Nx · Module Federation · Web Components · Storybook · Highcharts · NestJS</div>
+      <ul>
+        <li>Built the Campaigns module as an <b>Angular micro-frontend (Module Federation, Nx monorepo)</b> of an enterprise compliance platform used across Europe.</li>
+        <li>Multi-step campaign wizard, recipient targeting, real-time completion dashboards (Highcharts), i18n.</li>
+        <li>Contributed components to the shared <b>Web Components + Angular design-system library</b>, documented in Storybook.</li>
+      </ul>
+    </div>
+
+    <div class="job">
+      <div class="jh"><h3>MTD Technology <span>— software engineering for automotive &amp; banking clients</span></h3></div>
+
+      <div class="sub">
+        <div class="jh"><h3>Banking platform <span class="client">Banca Transilvania</span></h3></div>
+        <div class="stack">Angular 21 · Signals · Zoneless · SystemJS micro-frontends · Micronaut · Java 25</div>
+        <ul>
+          <li>Work on the bank's web platform: Angular micro-frontends loaded at runtime through <b>SystemJS</b>, backed by <b>Micronaut services on Java 25</b>.</li>
+          <li>Build on the bank's <b>Angular design system</b> with signals and zoneless change detection; closed, VPN-only infrastructure under banking security constraints.</li>
+        </ul>
+      </div>
+
+      <div class="sub">
+        <div class="jh"><h3>Vehicle software updates <span class="client">Volkswagen Group</span></h3><span class="dates">Mar 2024 — May 2025</span></div>
+        <div class="stack">Angular · TypeScript · Ag-Grid · ngx-datatable · Angular Material · Bootstrap · Azure DevOps · Argo CD</div>
+        <ul>
+          <li><b>Sole frontend engineer</b> on a mission-critical software-update tool used across five brands — Volkswagen, Seat, Porsche, Cupra, Bentley.</li>
+          <li>Data-dense UI with Ag-Grid and ngx-datatable; worked directly with backend and stakeholders to ship improvements.</li>
+          <li>Led the frontend handover: defined the role, interviewed and onboarded the successor for zero-disruption continuity.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ======================= PAGE 2 ======================= -->
+<section class="page">
+  <aside class="side">
+    <h2>At a glance</h2>
+    <div class="figs" style="flex-direction:column; gap:3mm; margin-top:0">
+      <div><b>8+ yrs</b>Angular in production</div>
+      <div><b>10</b>brands on one design system</div>
+      <div><b>5</b>VW Group brands, sole frontend</div>
+      <div><b>~250</b>daily users on my own product</div>
+      <div><b>4</b>clients on one API I built (web, iOS, Android, webhooks)</div>
+    </div>
+
+    <h2>How I work</h2>
+    <ul>
+      <li>Own a feature end to end, from stakeholder call to production.</li>
+      <li>Design-system first: tokens and components before screens.</li>
+      <li>Tests and CI before "done"; small, reviewable PRs.</li>
+      <li>Automate the boring parts with CLI tooling.</li>
+    </ul>
+
+    <h2>Earlier</h2>
+    <div class="edu" style="margin-bottom:2.4mm"><b>msg systems Romania</b><span>Junior Frontend Developer · 2017–2020</span></div>
+    <p style="color:var(--soft); font-size: 9px; margin-bottom:3mm">Medical/insurance app for AOK Plus (Angular 8, SAP Spartacus); led the migration to production Spartacus, improved load times.</p>
+    <div class="edu" style="margin-bottom:2.4mm"><b>Draexlmaier Group, Germany</b><span>Backend Developer Intern · 2015–2016</span></div>
+    <p style="color:var(--soft); font-size: 9px">SAP ABAP; front- and back-end features for a retail app on S/4HANA, SAPUI5 and Fiori.</p>
+  </aside>
+
+  <main class="main">
+    <h2>Experience — continued</h2>
+
+    <div class="job">
+      <div class="jh"><h3>SHE Group <span>— financial / tax reporting</span></h3><span class="dates">May 2024 — Mar 2025</span></div>
+      <div class="stack">Angular · Angular Material · Nx · SCSS · Azure DevOps · Argo CD</div>
+      <ul>
+        <li>Tax-report management in an <b>Nx monorepo</b> of several Angular apps; reusable Angular Material + SCSS components that fed a code-generation tool.</li>
+        <li>Led client meetings to gather requirements and keep delivery aligned with business needs.</li>
+      </ul>
+    </div>
+
+    <div class="job">
+      <div class="jh"><h3>Be | Shaping the Future <span>— banking</span></h3><span class="dates">Jun 2023 — Mar 2024</span></div>
+      <div class="stack">Angular 17 · Angular Material · Bootstrap 5</div>
+      <ul>
+        <li>Financial apps for a leading Romanian bank: a financial-planning tool and a <b>drag-and-drop PDF report generator</b> for banking and investment professionals.</li>
+      </ul>
+    </div>
+
+    <div class="job">
+      <div class="jh"><h3>Wirtek Romania <span>— green energy</span></h3><span class="dates">Jun 2022 — Jun 2023</span></div>
+      <div class="stack">Angular · TypeScript · SCSS · Azure DevOps · Argo CD</div>
+      <ul>
+        <li>Led frontend development in a 10-person team; worked closely with backend through Azure DevOps; mentored junior developers.</li>
+      </ul>
+    </div>
+
+    <div class="job quiet">
+      <div class="jh"><h3>Fabrit Global <span>— sports arena booking</span></h3><span class="dates">Nov 2021 — Nov 2022</span></div>
+      <ul><li>Frontend of a booking platform (Angular, Azure DevOps): performance on mobile and desktop, new features, stability.</li></ul>
+    </div>
+
+    <div class="job quiet">
+      <div class="jh"><h3>P4B Group <span>— Angular 12 product</span></h3><span class="dates">Mar 2020 — Nov 2021</span></div>
+      <ul><li>Led the frontend with two other developers over a PHP backend: code consistency, performance, clean integration.</li></ul>
+    </div>
+
+    <h2>Own products &amp; personal projects</h2>
+
+    <div class="proj feature">
+      <div class="ph"><h3>Horae <small>multi-tenant production &amp; inventory platform</small></h3><a href="https://horae.ca">horae.ca</a></div>
+      <span class="status">Live · client: Acadeea, multi-location confectionery</span>
+      <ul>
+        <li>Runs the day of <b>Acadeea</b>, its first paying tenant: recipes with recursive costing, production tasks, FIFO stock lots, orders, deliveries and transfers between locations.</li>
+        <li><b>One NestJS API, four clients</b> — Next.js web, native SwiftUI iOS, Jetpack Compose Android, WooCommerce/eBriza webhooks; real-time updates over Socket.IO.</li>
+        <li><b>PostgreSQL</b> via Prisma with tenant isolation enforced in the data layer across ~22 models; every tenant white-labelled.</li>
+        <li><b>Playwright</b> integration tests; <b>Bash and Node.js CLI tooling</b> for versioning across four platforms, deploys and App Store uploads.</li>
+      </ul>
+    </div>
+
+    <div class="grid2">
+      <div class="proj">
+        <div class="ph"><h3>Dobby</h3><span class="dates">~250 daily users</span></div>
+        <ul>
+          <li>Weekly office lunch ordering: caterer's Excel menu in, orders out.</li>
+          <li>Angular 20 with signals, Node.js, PostgreSQL, Docker, Azure DevOps pipeline.</li>
+        </ul>
+      </div>
+      <div class="proj">
+        <div class="ph"><h3>Job Check</h3><span class="dates">Daily use</span></div>
+        <ul>
+          <li>Browser extension that reads a job post and answers apply, maybe or skip.</li>
+          <li>Manifest V3 side panel; researches the company and files a yes into Alfred.</li>
+        </ul>
+      </div>
+      <div class="proj">
+        <div class="ph"><h3>Iron Pulse</h3><span class="dates">iOS · TestFlight</span></div>
+        <ul>
+          <li>Coaching platform for personal trainers; offline-first SwiftUI app with per-entity sync.</li>
+          <li>NestJS, Prisma, PostgreSQL; Next.js trainer view.</li>
+        </ul>
+      </div>
+      <div class="proj">
+        <div class="ph"><h3>Alfred</h3><span class="dates">Daily use</span></div>
+        <ul>
+          <li>Personal AI assistant: a Claude agent with 135 typed tools over 22 modules.</li>
+          <li>iPhone, Mac, web and MCP connector on one Node.js + PostgreSQL API.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</section>
+
+</body>
+</html>

@@ -35,7 +35,7 @@ export default function Header({ onHome, onJump }) {
     <header className={'hdr' + (scrolled ? ' scrolled' : '')}>
       <div className="wrap hdr-in">
         <button className="brand" onClick={onHome} aria-label={L(T('Sergiu Țigan, home', 'Sergiu Țigan, acasă'))}>
-          <Logo size={26} />
+          <Logo size={22} />
           <span>Sergiu Țigan</span>
         </button>
         <nav className="hnav" aria-label="Primary">

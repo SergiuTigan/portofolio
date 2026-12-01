@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { CASES } from './data.js'
 import { LangContext, loadLang, saveLang } from './lib/i18n.jsx'
 import { useRoute } from './lib/router.js'
-import { FLAVOR, ORDER } from './lib/meta.js'
+import { ORDER } from './lib/meta.js'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 import Home from './pages/Home.jsx'
@@ -19,12 +19,6 @@ export default function App() {
   const setLang = l => { setLangState(l); saveLang(l) }
 
   useEffect(() => { document.documentElement.lang = lang }, [lang])
-
-  // page colour follows the open case
-  useEffect(() => {
-    const c = route.view === 'case' && FLAVOR[route.id]
-    document.documentElement.style.setProperty('--flavor', c || 'var(--signal)')
-  }, [route])
 
   // title + canonical per route
   useEffect(() => {

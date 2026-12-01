@@ -25,7 +25,7 @@ export default function About() {
           </dl>
           <p className="stack-line">
             <b>{L(T('Daily tools', 'Unelte zilnice'))}</b>
-            Angular, NgRx, RxJS, TypeScript, React, Next.js, NestJS, Express, Prisma, PostgreSQL, SwiftUI, Kotlin/Compose, PHP/WordPress, Docker, Claude API
+            Angular, NgRx, RxJS, TypeScript, React, Next.js, NestJS, Express, Prisma, PostgreSQL, SwiftUI, Kotlin/Compose, Docker, Claude API
           </p>
         </div>
       </div>

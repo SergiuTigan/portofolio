@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CASES, APPS, T } from '../data.js'
-import { FLAVOR, ORDER } from '../lib/meta.js'
+import { ORDER } from '../lib/meta.js'
 import { useLang } from '../lib/i18n.jsx'
 import Demo from '../Demo.jsx'
 import { Gallery, shotsFor } from '../components/Shots.jsx'
@@ -41,7 +41,7 @@ export default function Case({ id, onOpen, onHome }) {
   const go = s => { document.getElementById('s-' + s)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
 
   return (
-    <main id="main" className="rise" style={{ '--flavor': FLAVOR[c.id] }}>
+    <main id="main" className="rise">
       <section className="case-hero">
         <div className="wrap">
           <button className="back" onClick={onHome}>{L(T('Back to all work', 'Înapoi la toate proiectele'))}</button>
@@ -65,7 +65,7 @@ export default function Case({ id, onOpen, onHome }) {
             <div className="case-live">
               <a className="btn btn-signal btn-sm" href={c.live.url} target="_blank" rel="noreferrer">{L(T('Open the live demo', 'Deschide demo-ul live'))}</a>
               <span>{L(T('Demo account', 'Cont demo'))}: <code>{c.live.user}</code> · <code>{c.live.pass}</code></span>
-              <span className="muted" style={{ fontSize: 12.5 }}>{L(T('Sandbox — data resets, nothing is real.', 'Sandbox — datele se resetează, nimic nu e real.'))}</span>
+              <span className="muted">{L(T('Sandbox — data resets, nothing is real.', 'Sandbox — datele se resetează, nimic nu e real.'))}</span>
             </div>
           )}
         </div>
@@ -166,8 +166,8 @@ export default function Case({ id, onOpen, onHome }) {
           </section>
 
           <div className="pn-grid">
-            <button className="pn-card" onClick={() => onOpen(prev.id)} style={{ '--flavor': FLAVOR[prev.id] }}><small>{L(T('Previous', 'Anterior'))}</small><b>{prev.client}</b></button>
-            <button className="pn-card r" onClick={() => onOpen(next.id)} style={{ '--flavor': FLAVOR[next.id] }}><small>{L(T('Next', 'Următor'))}</small><b>{next.client}</b></button>
+            <button className="pn-card" onClick={() => onOpen(prev.id)}><small>{L(T('Previous', 'Anterior'))}</small><b>{prev.client}</b></button>
+            <button className="pn-card r" onClick={() => onOpen(next.id)}><small>{L(T('Next', 'Următor'))}</small><b>{next.client}</b></button>
           </div>
         </div>
       </div>
