@@ -3,7 +3,7 @@ import { PRODUCTS, SIDE } from '../products.js'
 import { useLang } from '../lib/i18n.jsx'
 import { Gallery } from './Shots.jsx'
 
-const HOST = { horae: 'patiseria.horae.ca', alfred: 'alfred.app', jobcheck: 'jobs.example', dobby: 'dobby', pickup: 'cofetaria.example', ironpulse: 'ironpulse.app' }
+const HOST = { horae: 'patiseria.horae.ca', alfred: 'alfred.app', jobcheck: 'jobs.example', dobby: 'dobby', ironpulse: 'ironpulse.app' }
 
 export default function Products({ onOpen }) {
   const { L } = useLang()
@@ -12,13 +12,13 @@ export default function Products({ onOpen }) {
       <div className="wrap sec-head">
         <h2 id="products-h">{L(T('Things I build and run myself', 'Lucruri pe care le construiesc și le operez singur'))}</h2>
         <p className="lead">{L(T(
-          'Six products, each designed, coded, shipped and operated by me. The screenshots are the real apps, filled with invented data.',
-          'Șase produse, fiecare proiectat, scris, lansat și operat de mine. Screenshoturile sunt aplicațiile reale, umplute cu date inventate.'
+          'Five products, each designed, coded, shipped and operated by me. The screenshots are the real apps, filled with invented data.',
+          'Cinci produse, fiecare proiectat, scris, lansat și operat de mine. Screenshoturile sunt aplicațiile reale, umplute cu date inventate.'
         ))}</p>
       </div>
 
       {PRODUCTS.map(p => (
-        <article key={p.id} id={'p-' + p.id} className="chapter" style={{ '--pc': p.color }} aria-labelledby={'p-' + p.id + '-h'}>
+        <article key={p.id} id={'p-' + p.id} className="chapter" aria-labelledby={'p-' + p.id + '-h'}>
           <div className="wrap">
             <header className="ch-head">
               <h3 id={'p-' + p.id + '-h'} className="ch-name">{p.name}</h3>

@@ -56,15 +56,15 @@ export default function Contact() {
               <input name="website" type="text" tabIndex={-1} autoComplete="off" style={{ position: 'absolute', left: -9999, width: 1, height: 1, opacity: 0 }} aria-hidden="true" />
               <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
                 <button className="btn btn-signal" type="submit" disabled={state === 'sending'}>{state === 'sending' ? L(T('Sending…', 'Se trimite…')) : L(T('Send message', 'Trimite mesajul'))}</button>
-                {state === 'error' && <span style={{ fontSize: 13, color: 'var(--signal)' }}>{L(T('The message did not send. Email me directly at sergiu@tigan.dev.', 'Mesajul nu s-a trimis. Scrie-mi direct la sergiu@tigan.dev.'))}</span>}
+                {state === 'error' && <span className="form-error">{L(T('The message did not send. Email me directly at sergiu@tigan.dev.', 'Mesajul nu s-a trimis. Scrie-mi direct la sergiu@tigan.dev.'))}</span>}
               </div>
             </form>
           ) : (
             <div className="sent" role="status">
-              <span style={{ fontSize: 24, color: 'var(--signal)' }}>✓</span>
+              
               <h4>{L(T('Message sent', 'Mesaj trimis'))}</h4>
-              <p className="soft" style={{ fontSize: 14 }}>{L(T('Thanks — it landed in my inbox. I answer within a day.', 'Mulțumesc — a ajuns în inboxul meu. Răspund într-o zi.'))}</p>
-              <button className="btn btn-ghost btn-sm" onClick={() => setState('idle')}>{L(T('Send another', 'Trimite altul'))}</button>
+              <p className="soft">{L(T('Thanks — it landed in my inbox. I answer within a day.', 'Mulțumesc — a ajuns în inboxul meu. Răspund într-o zi.'))}</p>
+              <button className="btn btn-line btn-sm" onClick={() => setState('idle')}>{L(T('Send another', 'Trimite altul'))}</button>
             </div>
           )}
         </div>
