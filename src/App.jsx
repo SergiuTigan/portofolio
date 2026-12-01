@@ -7,6 +7,7 @@ import { useRoute } from './lib/router.js'
 import { ORDER } from './lib/meta.js'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
+import CursorField from './components/CursorField.jsx'
 import Home from './pages/Home.jsx'
 import Case from './pages/Case.jsx'
 
@@ -69,6 +70,7 @@ export default function App() {
         ? <Home onOpen={openCase} onJump={jump} />
         : <Case key={route.id} id={route.id} onOpen={openCase} onHome={goHome} />}
       <Footer />
+      <CursorField />
     </LangContext.Provider>
   )
 }
