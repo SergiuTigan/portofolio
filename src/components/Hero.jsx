@@ -69,7 +69,7 @@ export default function Hero({ onJump }) {
           <div className="stage-wrap" ref={root} onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
             <div className="stage">
               {staged.map((s, n) => (
-                <div key={s.id} className={'stage-scene' + (n === i ? ' on' : '')} aria-hidden={n !== i}>
+                <div key={s.id} data-product={s.id} className={'stage-scene' + (n === i ? ' on' : '')} aria-hidden={n !== i}>
                   {s.trio
                     ? <div className="stage-trio">{s.trio.map(t => <Frame key={t.src} shot={t} eager={n === 0} />)}</div>
                     : <>
