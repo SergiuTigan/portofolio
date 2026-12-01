@@ -111,11 +111,12 @@ dl, dd { margin: 0; }
   mask-image: radial-gradient(circle closest-side, #000 78%, transparent 100%);
 }
 .xray-lens { z-index: 51; }
-.xray-msg {
-  position: absolute; inset: 0; display: grid; place-items: center; text-align: center; white-space: pre;
-  font-family: var(--mono); font-size: var(--fs-body); line-height: 1.35; font-weight: 500;
-  color: var(--accent-on-ink); text-shadow: 0 0 12px color-mix(in srgb, var(--accent-on-ink) 45%, transparent);
+.xray-secret {
+  position: absolute; left: 0; top: 0; padding: 8px; text-align: center; white-space: pre-line;
+  font-size: var(--fs-title); line-height: 1.4; font-weight: 500; letter-spacing: -0.01em; color: #e9f1ff;
+  text-shadow: 0 0 14px rgba(110, 170, 255, 0.55);
 }
+.xray-secret::first-line { color: var(--accent-on-ink); }
 
 /* ── cursor: a thin + that reads on anything ─────────────────────────── */
 html.has-cursor, html.has-cursor * { cursor: none !important; }

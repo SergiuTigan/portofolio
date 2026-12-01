@@ -1,26 +1,26 @@
 // X-ray: wherever the pointer is — text, photo, empty background — the page's
 // own pixels part around it and something behind shows through. Over a photo
 // is its X-ray: the edges of exactly what is under the pointer, glowing on a
-// dark grid; elsewhere one of the hidden lines from lib/secrets.js over it.
+// dark grid. Some elements hide a note behind them (lib/secrets.js); it sits
+// still on its element and the lens uncovers it as it passes.
 //
 // How: a small region around the pointer is repainted into a 2D canvas
 // (backgrounds, borders, images, text — the page as it looks), and a WebGL
 // lens squeezes those pixels out of the middle into dots around the rim.
 // Fine pointers only; touch and reduced motion never load it.
 import { useEffect } from 'react'
-import { secretFor } from '../lib/secrets.js'
+import { secretAt } from '../lib/secrets.js'
 
 const R = 118            // lens radius, px
 const SNAP = R * 4       // repainted square around the pointer
 const CELL = 4           // pixel size of the dots
 const NO_LENS = 'input, textarea, select, .hero-mark, dialog, .demo-scope'
 const CLICK = 'a, button, [role="tab"], label, .g-btn, .chip, .cl-row, .pn-card'
-const BLOCK = 'img, h1, h2, h3, p, li, dt, dd, figcaption, .frame, figure, .stage, article, section, header, footer'
 
 const VERT = `attribute vec2 a; varying vec2 v; void main() { v = a; gl_Position = vec4(a.x * 2.0 - 1.0, 1.0 - a.y * 2.0, 0.0, 1.0); }`
 const FRAG = `precision highp float;
 varying vec2 v;
-uniform sampler2D uSnap; uniform vec2 uOrigin, uSnapSize, uPtr, uTexel; uniform float uS, uT, uLines;
+uniform sampler2D uSnap; uniform vec2 uOrigin, uSnapSize, uPtr, uTexel; uniform float uS, uT, uLines, uHole;
 float lum(vec2 uv) { return dot(texture2D(uSnap, uv).rgb, vec3(0.299, 0.587, 0.114)); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void main() {
@@ -34,7 +34,7 @@ void main() {
   float hsh = hash(cell);
   q += (vec2(hash(cell + 7.1), hash(cell + 3.3)) - 0.5) * C * 0.5 + vec2(sin(uT * 1.7 + hsh * 6.28), cos(uT * 1.3 + hsh * 6.28)) * 0.5;
   vec2 dq = q - uPtr; float rq = length(dq);
-  float h = R * 0.52 * uS * (0.9 + 0.2 * hsh);   // the hole, with a torn edge
+  float h = R * uHole * uS * (0.9 + 0.2 * hsh);   // the hole, with a torn edge
   if (rq < h) {
     // inside the hole: the X-ray of what is really there — its edges, glowing
     vec2 uv = (client - uOrigin) / uSnapSize, e = uTexel;
@@ -134,9 +134,9 @@ export default function XRay() {
     const back = document.createElement('div')
     back.className = 'xray'
     back.setAttribute('aria-hidden', 'true')
-    back.innerHTML = '<div class="xray-msg"></div>'
-    const xMsg = back.firstChild
-    let lines = 1
+    back.innerHTML = '<div class="xray-secret"></div>'
+    const xSecret = back.firstChild
+    let lines = 1, linesTo = 1, hole = 0.52, holeTo = 0.52, anchor = null
     // the parting pixels in front
     const lens = document.createElement('canvas')
     lens.className = 'xray-lens'
@@ -155,7 +155,7 @@ export default function XRay() {
     const aLoc = gl.getAttribLocation(prog, 'a')
     gl.enableVertexAttribArray(aLoc); gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0)
     const U = n => gl.getUniformLocation(prog, n)
-    const u = { origin: U('uOrigin'), size: U('uSnapSize'), ptr: U('uPtr'), s: U('uS'), t: U('uT'), texel: U('uTexel'), lines: U('uLines') }
+    const u = { origin: U('uOrigin'), size: U('uSnapSize'), ptr: U('uPtr'), s: U('uS'), t: U('uT'), texel: U('uTexel'), lines: U('uLines'), hole: U('uHole') }
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
     for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
@@ -169,7 +169,7 @@ export default function XRay() {
 
     const ptr = { x: -1e4, y: -1e4, in: false }
     let origin = { x: -1e9, y: -1e9 }, snapAt = 0, dirty = true
-    let s = 0, want = 0, raf = 0, block = null, t0 = performance.now()
+    let s = 0, want = 0, raf = 0, t0 = performance.now()
 
     const resnap = () => {
       origin = { x: ptr.x - SNAP / 2, y: ptr.y - SNAP / 2 }
@@ -179,16 +179,14 @@ export default function XRay() {
       snapAt = performance.now(); dirty = false
     }
 
-    // what shows through: over a picture, only its X-ray; elsewhere a line on top of it
-    const reveal = el => {
-      const pic = el?.tagName === 'IMG' || !!el?.closest?.('.frame, figure, .stage')
-      if (pic && Math.random() < (window.__xrForce ?? 0.7)) { xMsg.textContent = ''; lines = 1 }
-      else { xMsg.textContent = secretFor(el || document.body).text; lines = 0.35 }
-    }
-
     const place = () => {
       const x = ptr.x - R, y = ptr.y - R
       lens.style.transform = back.style.transform = `translate3d(${x}px, ${y}px, 0)`
+      if (anchor) { // the note sits still on its element; the lens only uncovers it
+        const r = anchor.getBoundingClientRect()
+        xSecret.style.transform = `translate3d(${r.left + r.width / 2 - x}px, ${r.top + r.height / 2 - y}px, 0) translate(-50%, -50%)`
+        xSecret.style.width = Math.min(440, Math.max(240, r.width)) + 'px'
+      }
       back.style.opacity = Math.min(1, s * 1.4)
     }
 
@@ -205,7 +203,9 @@ export default function XRay() {
       gl.uniform1f(u.s, s)
       gl.uniform1f(u.t, (now - t0) / 1000)
       gl.uniform2f(u.texel, 1 / (SNAP * dpr), 1 / (SNAP * dpr))
+      lines += (linesTo - lines) * 0.15; hole += (holeTo - hole) * 0.15
       gl.uniform1f(u.lines, lines)
+      gl.uniform1f(u.hole, hole)
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
       place()
@@ -216,9 +216,15 @@ export default function XRay() {
     const onMove = e => {
       ptr.x = e.clientX; ptr.y = e.clientY; ptr.in = true
       const t = e.target instanceof Element ? e.target : null
-      want = !t || t.closest(NO_LENS) ? 0 : t.closest(CLICK) ? 0.55 : 1
-      const b = t?.closest(BLOCK) || null
-      if (b !== block || (s < 0.05 && want > 0)) { block = b; reveal(b) }
+      const found = t && !t.closest(NO_LENS) ? secretAt(t) : null
+      want = !t || t.closest(NO_LENS) ? 0 : found ? 1 : t.closest(CLICK) ? 0.55 : 1
+      if ((found?.anchor ?? null) !== anchor) {
+        anchor = found?.anchor ?? null
+        xSecret.textContent = found?.text ?? ''
+        back.classList.toggle('has-secret', !!found)
+      }
+      // something hidden here: a wider hole, the X-ray lines dimmed behind the note
+      linesTo = found ? 0.18 : 1; holeTo = found ? 0.68 : 0.52
       loop()
     }
     const onOut = e => { if (!e.relatedTarget) { want = 0; loop() } }
