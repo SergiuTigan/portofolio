@@ -41,7 +41,7 @@ export default function Case({ id, onOpen, onHome }) {
   const go = s => { document.getElementById('s-' + s)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
 
   return (
-    <main id="main" className="rise">
+    <main id="main" className="rise" data-case={c.id}>
       <section className="case-hero">
         <div className="wrap">
           <button className="back" onClick={onHome}>{L(T('Back to all work', 'Înapoi la toate proiectele'))}</button>

@@ -19,7 +19,7 @@ export default function Clients({ onOpen }) {
         </div>
         <ol className="cl-list">
           {rows.map(c => (
-            <li key={c.id}>
+            <li key={c.id} data-case={c.id}>
               <button className="cl-row" onClick={() => onOpen(c.id)}>
                 <span className="cl-period">{L(c.period)}</span>
                 <span className="cl-name">{c.client}</span>
