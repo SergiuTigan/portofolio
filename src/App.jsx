@@ -7,7 +7,7 @@ import { useRoute } from './lib/router.js'
 import { ORDER } from './lib/meta.js'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
-import PixelLens from './components/PixelLens.jsx'
+import XRay from './components/XRay.jsx'
 import Cursor from './components/Cursor.jsx'
 import Home from './pages/Home.jsx'
 import Case from './pages/Case.jsx'
@@ -71,7 +71,7 @@ export default function App() {
         ? <Home onOpen={openCase} onJump={jump} />
         : <Case key={route.id} id={route.id} onOpen={openCase} onHome={goHome} />}
       <Footer />
-      <PixelLens />
+      <XRay />
       <Cursor />
     </LangContext.Provider>
   )

@@ -99,15 +99,23 @@ dl, dd { margin: 0; }
 .lead { color: var(--soft); max-width: 58ch; text-wrap: pretty; }
 .muted, .soft { color: var(--soft); }
 
-/* ── pixel lens: the hovered image/text, redrawn in WebGL, comes apart under the pointer ── */
-.pixel-lens { position: absolute; z-index: 35; pointer-events: none; display: none; }
-.lens-secret {
-  position: absolute; z-index: 34; pointer-events: none; overflow: hidden;
-  font-family: var(--mono); font-size: var(--fs-body); line-height: 1.5; color: var(--accent);
-  padding: 4px 8px; word-break: break-word; user-select: none;
+/* ── X-ray: the page parts around the pointer; this is what is behind ── */
+.xray, .xray-lens { position: fixed; left: 0; top: 0; width: 236px; height: 236px; pointer-events: none; display: none; will-change: transform; }
+.xray {
+  z-index: 50; border-radius: 50%; overflow: hidden;
+  background:
+    linear-gradient(rgba(120, 170, 255, 0.07) 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(90deg, rgba(120, 170, 255, 0.07) 1px, transparent 1px) 0 0 / 14px 14px,
+    radial-gradient(circle, #0d1420 0%, #06080c 70%);
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 78%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side, #000 78%, transparent 100%);
 }
-.lens-secret.dark { background: var(--stage); color: var(--accent-on-ink); }
-.frame > .lens-secret, .about-photo > .lens-secret { z-index: auto; }
+.xray-lens { z-index: 51; }
+.xray-msg {
+  position: absolute; inset: 0; display: grid; place-items: center; text-align: center; white-space: pre;
+  font-family: var(--mono); font-size: var(--fs-body); line-height: 1.35; font-weight: 500;
+  color: var(--accent-on-ink); text-shadow: 0 0 12px color-mix(in srgb, var(--accent-on-ink) 45%, transparent);
+}
 
 /* ── cursor: a thin + that reads on anything ─────────────────────────── */
 html.has-cursor, html.has-cursor * { cursor: none !important; }
