@@ -9,10 +9,10 @@
 // lens squeezes those pixels out of the middle into dots around the rim.
 // Fine pointers only; touch and reduced motion never load it.
 import { useEffect } from 'react'
-import { secretAt, SECRET_TOTAL } from '../lib/secrets.js'
+import { secretAt, allSecrets, SECRET_TOTAL } from '../lib/secrets.js'
+import { MARK_INK, MARK_COMMA, MARK_BOX } from '../Logo.jsx'
 
 const R = 118            // lens radius, px
-const NOTE_W = 250       // width of a hidden note
 const SNAP = R * 4       // repainted square around the pointer
 const CELL = 4           // pixel size of the dots
 const NO_LENS = 'input, textarea, select, .hero-mark, dialog, .demo-scope'
@@ -64,15 +64,45 @@ const rgbaA = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return 1; co
 const radiusOf = (cs, w, h) => { const v = cs.borderTopLeftRadius; const n = parseFloat(v) || 0; return v.endsWith('%') ? Math.min(w, h) * n / 100 : n }
 
 // Repaint the page inside a client-space box: enough to look like the page.
-function paint(g, x0, y0, size, skip) {
+function paint(g, x0, y0, W, H, skip) {
   g.save()
-  g.clearRect(0, 0, size, size)
+  g.clearRect(0, 0, W, H)
   g.fillStyle = getComputedStyle(document.body).backgroundColor
-  g.fillRect(0, 0, size, size)
+  g.fillRect(0, 0, W, H)
   const late = []
   const range = document.createRange()
+  // nearest ancestor that clips its children (overflow other than visible)
+  const clipMemo = new Map()
+  const clipOf = el => {
+    const p = el.parentElement
+    if (!p || p === document.body) return null
+    if (clipMemo.has(p)) return clipMemo.get(p)
+    const cs = getComputedStyle(p)
+    const up = clipOf(p) // clips nest: intersect with every clipping ancestor
+    let c = up
+    if (cs.overflow !== 'visible' || cs.overflowX !== 'visible') {
+      const b = p.getBoundingClientRect()
+      c = up ? { left: Math.max(b.left, up.left), top: Math.max(b.top, up.top), right: Math.min(b.right, up.right), bottom: Math.min(b.bottom, up.bottom) } : { left: b.left, top: b.top, right: b.right, bottom: b.bottom }
+    }
+    clipMemo.set(p, c)
+    return c
+  }
+  const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()
   const draw = (el, r, cs) => {
+    const c = clipOf(el)
+    if (c) { g.save(); g.beginPath(); g.rect(c.left - x0, c.top - y0, Math.max(0, c.right - c.left), Math.max(0, c.bottom - c.top)); g.clip() }
+    drawIn(el, r, cs)
+    if (c) g.restore()
+  }
+  const drawIn = (el, r, cs) => {
     const x = r.left - x0, y = r.top - y0, w = r.width, h = r.height
+    if (el.classList.contains('hero-mark')) { // the WebGL ST, as its outline
+      const k = Math.min(w * 0.82 / MARK_BOX.w, h * 0.82 / MARK_BOX.h)
+      g.save(); g.translate(x + w / 2 - (MARK_BOX.x + MARK_BOX.w / 2) * k, y + h / 2 - (MARK_BOX.y + MARK_BOX.h / 2) * k); g.scale(k, k)
+      g.fillStyle = ink; g.fill(new Path2D(MARK_INK)); g.fillStyle = accent; g.fill(new Path2D(MARK_COMMA))
+      g.restore(); return
+    }
     const rad = radiusOf(cs, w, h)
     if (rgbaA(cs.backgroundColor) > 0) {
       g.fillStyle = cs.backgroundColor
@@ -108,7 +138,7 @@ function paint(g, x0, y0, size, skip) {
       while ((mt = re.exec(s))) {
         range.setStart(n, mt.index); range.setEnd(n, mt.index + mt[0].length)
         const rc = range.getClientRects()[0]
-        if (!rc || rc.right < x0 || rc.left > x0 + size || rc.bottom < y0 || rc.top > y0 + size) continue
+        if (!rc || rc.right < x0 || rc.left > x0 + W || rc.bottom < y0 || rc.top > y0 + H) continue
         g.fillText(mt[0], rc.left - x0, rc.top - y0 + (rc.height - asc - desc) / 2 + asc)
       }
     }
@@ -116,7 +146,7 @@ function paint(g, x0, y0, size, skip) {
   for (const el of document.body.getElementsByTagName('*')) {
     if (skip(el)) continue
     const r = el.getBoundingClientRect()
-    if (r.right < x0 || r.left > x0 + size || r.bottom < y0 || r.top > y0 + size || !r.width || !r.height) continue
+    if (r.right < x0 || r.left > x0 + W || r.bottom < y0 || r.top > y0 + H || !r.width || !r.height) continue
     if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
     const cs = getComputedStyle(el)
     if (cs.position === 'fixed' || cs.position === 'sticky') late.push([el, r, cs])
@@ -124,6 +154,99 @@ function paint(g, x0, y0, size, skip) {
   }
   for (const [el, r, cs] of late) draw(el, r, cs)
   g.restore()
+}
+
+// Where each note hides on its element: anywhere on it, fixed for the visit.
+const spots = new WeakMap()
+function spotFor(anchor) {
+  let s = spots.get(anchor)
+  if (!s) { s = { fx: 0.12 + Math.random() * 0.76, fy: 0.15 + Math.random() * 0.7 }; spots.set(anchor, s) }
+  return s
+}
+
+// The whole page in X-ray, with every secret found so far shown where it hides.
+const FULL_FRAG = `precision highp float;
+varying vec2 v;
+uniform sampler2D uSnap; uniform vec2 uRes; uniform float uT;
+float lum(vec2 uv) { return dot(texture2D(uSnap, uv).rgb, vec3(0.299, 0.587, 0.114)); }
+void main() {
+  vec2 e = 1.0 / uRes, uv = v, px = v * uRes;
+  float gx = -lum(uv + vec2(-e.x, -e.y)) - 2.0 * lum(uv + vec2(-e.x, 0.0)) - lum(uv + vec2(-e.x, e.y))
+           +  lum(uv + vec2( e.x, -e.y)) + 2.0 * lum(uv + vec2( e.x, 0.0)) + lum(uv + vec2( e.x, e.y));
+  float gy = -lum(uv + vec2(-e.x, -e.y)) - 2.0 * lum(uv + vec2(0.0, -e.y)) - lum(uv + vec2(e.x, -e.y))
+           +  lum(uv + vec2(-e.x,  e.y)) + 2.0 * lum(uv + vec2(0.0,  e.y)) + lum(uv + vec2(e.x,  e.y));
+  float g = clamp(length(vec2(gx, gy)) * 2.2, 0.0, 1.0);
+  float grid = (mod(px.x, 14.0) < 1.0 || mod(px.y, 14.0) < 1.0) ? 1.0 : 0.0;
+  vec3 bg = mix(vec3(0.05, 0.078, 0.125), vec3(0.024, 0.031, 0.047), clamp(length(v - 0.5) * 1.4, 0.0, 1.0)) + vec3(0.47, 0.67, 1.0) * 0.06 * grid;
+  float scan = 0.85 + 0.15 * sin(px.y * 1.6 + uT * 6.0);
+  gl_FragColor = vec4(bg + vec3(0.42, 0.72, 1.0) * g * scan, 1.0);
+}`
+
+function fullView(skip) {
+  const cv = document.createElement('canvas')
+  cv.className = 'xray-full'
+  cv.setAttribute('aria-hidden', 'true')
+  const notes = document.createElement('div')
+  notes.className = 'xray-notes'
+  notes.setAttribute('aria-hidden', 'true')
+  const gl = cv.getContext('webgl', { alpha: false, antialias: false })
+  if (!gl) return null
+  const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s }
+  const prog = gl.createProgram()
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FULL_FRAG)); gl.linkProgram(prog)
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null
+  gl.useProgram(prog)
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW)
+  const aLoc = gl.getAttribLocation(prog, 'a')
+  gl.enableVertexAttribArray(aLoc); gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0)
+  const uRes = gl.getUniformLocation(prog, 'uRes'), uT = gl.getUniformLocation(prog, 'uT')
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+  for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
+  document.body.append(cv, notes)
+
+  const shot = document.createElement('canvas')
+  const sg = shot.getContext('2d')
+  let open = false, raf = 0, painted = 0, dirty = true, list = [], t0 = performance.now()
+  const mineToo = el => el === cv || el === notes || notes.contains(el) || el.closest('.xray-toggle') !== null || skip(el)
+
+  const collect = () => {
+    const found = foundSecrets()
+    list = allSecrets().filter(x => found.has(x.id))
+    notes.replaceChildren(...list.map(x => { const d = document.createElement('div'); d.className = 'xray-note'; d.textContent = x.text; x.el = d; return d }))
+  }
+  const frame = now => {
+    raf = 0
+    if (!open) return
+    const w = window.innerWidth, h = window.innerHeight
+    if (cv.width !== w || cv.height !== h) { cv.width = shot.width = w; cv.height = shot.height = h; gl.viewport(0, 0, w, h); dirty = true }
+    if ((dirty && now - painted > 60) || now - painted > 1500) {
+      paint(sg, 0, 0, w, h, mineToo)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, shot)
+      painted = now; dirty = false
+    }
+    gl.uniform2f(uRes, w, h); gl.uniform1f(uT, (now - t0) / 1000)
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+    for (const x of list) {
+      const r = x.anchor.getBoundingClientRect(), sp = spotFor(x.anchor)
+      const vis = r.bottom > -100 && r.top < h + 100 && r.width > 0
+      x.el.style.display = vis ? 'block' : 'none'
+      if (vis) x.el.style.transform = `translate3d(${r.left + r.width * sp.fx}px, ${r.top + r.height * sp.fy}px, 0) translate(-50%, -50%)`
+    }
+    raf = requestAnimationFrame(frame)
+  }
+  const onScroll = () => { dirty = true }
+  return {
+    get open() { return open },
+    toggle(on = !open) {
+      open = on
+      document.documentElement.classList.toggle('xray-on', open)
+      if (open) { collect(); dirty = true; painted = 0; window.addEventListener('scroll', onScroll, { passive: true, capture: true }); if (!raf) raf = requestAnimationFrame(frame) }
+      else { window.removeEventListener('scroll', onScroll, { capture: true }); cancelAnimationFrame(raf); raf = 0 }
+      return open
+    },
+    destroy() { this.toggle(false); cv.remove(); notes.remove() },
+  }
 }
 
 // found secrets, kept per browser
@@ -160,7 +283,6 @@ export default function XRay() {
     back.innerHTML = '<div class="xray-secret"></div>'
     const xSecret = back.firstChild
     let lines = 1, linesTo = 1, hole = 0.52, holeTo = 0.52, anchor = null, secretId = null, seen = 0, last = performance.now()
-    const spots = new WeakMap() // where each note hides on a big element, fixed for the visit
     // the parting pixels in front
     const lens = document.createElement('canvas')
     lens.className = 'xray-lens'
@@ -189,7 +311,27 @@ export default function XRay() {
     const snap = document.createElement('canvas')
     snap.width = snap.height = Math.ceil(SNAP * dpr)
     const sg = snap.getContext('2d', { willReadFrequently: false })
-    const mine = el => el === back || el === lens || back.contains(el) || el.closest('.cursor, .hero-mark, script, style, svg, canvas, .party-toast') !== null
+    const mine = el => el === back || el === lens || back.contains(el) || el.closest('.cursor, script, style, svg, canvas, .party-toast, .secret-toast, .xray-toggle, .xray-notes') !== null
+
+    // the whole-page X-ray, and the button that opens it
+    const full = fullView(mine)
+    const btn = document.createElement('button')
+    btn.className = 'xray-toggle'
+    btn.type = 'button'
+    const label = () => {
+      const ro = document.documentElement.lang === 'ro', n = foundSecrets().size
+      btn.textContent = full?.open ? (ro ? 'Închide X-ray · Esc' : 'Close X-ray · Esc') : `X-ray · ${n} / ${SECRET_TOTAL}`
+      btn.title = ro ? 'Vezi tot site-ul în X-ray și secretele găsite (tasta X)' : 'See the whole site in X-ray, with the secrets you found (key X)'
+    }
+    const flip = on => { if (!full) return; full.toggle(on); want = 0; label(); loop() }
+    btn.addEventListener('click', () => flip())
+    const onKey = e => {
+      if (e.target.closest?.('input, textarea, select, [contenteditable="true"]') || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === 'x' || e.key === 'X') flip()
+      if (e.key === 'Escape' && full?.open) flip(false)
+    }
+    const onFound = () => label()
+    if (full) { document.body.appendChild(btn); label(); window.addEventListener('keydown', onKey); window.addEventListener('xray-found', onFound) }
 
     const ptr = { x: -1e4, y: -1e4, in: false }
     let origin = { x: -1e9, y: -1e9 }, snapAt = 0, dirty = true
@@ -198,7 +340,7 @@ export default function XRay() {
     const resnap = () => {
       origin = { x: ptr.x - SNAP / 2, y: ptr.y - SNAP / 2 }
       sg.setTransform(dpr, 0, 0, dpr, 0, 0)
-      paint(sg, origin.x, origin.y, SNAP, mine)
+      paint(sg, origin.x, origin.y, SNAP, SNAP, mine)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, snap)
       snapAt = performance.now(); dirty = false
     }
@@ -209,14 +351,7 @@ export default function XRay() {
       lens.style.transform = back.style.transform = `translate3d(${x}px, ${y}px, 0)`
       if (anchor) { // the note sits still on its element; the lens only uncovers it
         const r = anchor.getBoundingClientRect()
-        let spot = spots.get(anchor)
-        if (!spot) {
-          // small element: centred. Big one: somewhere inside it, to be found
-          const big = r.width > 340 || r.height > 220
-          const mx = Math.min(0.5, (NOTE_W / 2 + 16) / r.width), my = Math.min(0.5, 80 / r.height)
-          spot = big ? { fx: mx + Math.random() * (1 - 2 * mx), fy: my + Math.random() * (1 - 2 * my) } : { fx: 0.5, fy: 0.5 }
-          spots.set(anchor, spot)
-        }
+        const spot = spotFor(anchor)
         noteX = r.left + r.width * spot.fx; noteY = r.top + r.height * spot.fy
         xSecret.style.transform = `translate3d(${noteX - x}px, ${noteY - y}px, 0) translate(-50%, -50%)`
       }
@@ -254,7 +389,7 @@ export default function XRay() {
       ptr.x = e.clientX; ptr.y = e.clientY; ptr.in = true
       const t = e.target instanceof Element ? e.target : null
       const found = t && !t.closest(NO_LENS) ? secretAt(t) : null
-      want = !t || t.closest(NO_LENS) ? 0 : found ? 1 : t.closest(CLICK) ? 0.55 : 1
+      want = full?.open || !t || t.closest(NO_LENS) || t === btn ? 0 : found ? 1 : t.closest(CLICK) ? 0.55 : 1
       if ((found?.anchor ?? null) !== anchor) {
         anchor = found?.anchor ?? null
         secretId = found?.id ?? null; seen = 0
@@ -276,7 +411,8 @@ export default function XRay() {
       cancelAnimationFrame(raf)
       window.removeEventListener('pointermove', onMove); document.removeEventListener('pointerout', onOut)
       window.removeEventListener('scroll', onScroll, { capture: true }); window.removeEventListener('resize', onScroll)
-      back.remove(); lens.remove()
+      back.remove(); lens.remove(); btn.remove(); full?.destroy()
+      window.removeEventListener('keydown', onKey); window.removeEventListener('xray-found', onFound)
     }
   }, [])
   return null
