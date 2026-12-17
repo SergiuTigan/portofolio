@@ -10,6 +10,8 @@ import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 import XRay from './components/XRay.jsx'
 import Cursor from './components/Cursor.jsx'
+import Magnetic from './components/Magnetic.jsx'
+import { startScroll, scrollToTarget, scrollTop } from './lib/scroll.js'
 import Home from './pages/Home.jsx'
 import Case from './pages/Case.jsx'
 
@@ -21,6 +23,9 @@ export default function App({ path, lang: initialLang }) {
   const setLang = l => { setLangState(l); saveLang(l) }
 
   useEffect(() => { document.documentElement.lang = lang }, [lang])
+
+  // one scroll loop for the whole site (Lenis smoothing unless reduced motion)
+  useEffect(() => startScroll(), [])
 
   // title, description, canonical and social tags follow the route (the first
   // load already has them from the prerendered HTML)
@@ -44,13 +49,13 @@ export default function App({ path, lang: initialLang }) {
   const openCase = useCallback(id => {
     if (!CASES.some(c => c.id === id)) return
     navigate('/work/' + id)
-    window.scrollTo(0, 0)
+    scrollTop()
   }, [navigate])
 
-  const goHome = useCallback(() => { navigate('/'); window.scrollTo({ top: 0 }) }, [navigate])
+  const goHome = useCallback(() => { navigate('/'); scrollTop() }, [navigate])
 
   const jump = useCallback(id => {
-    const go = () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const go = () => scrollToTarget(id)
     if (route.view !== 'home') { navigate('/'); setTimeout(go, 60) } else go()
   }, [route.view, navigate])
 
@@ -78,6 +83,7 @@ export default function App({ path, lang: initialLang }) {
         : <Case key={route.id} id={route.id} onOpen={openCase} onHome={goHome} />}
       <Footer />
       <XRay />
+      <Magnetic />
       <Cursor />
     </LangContext.Provider>
   )
