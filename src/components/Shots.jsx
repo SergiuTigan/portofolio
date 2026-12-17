@@ -15,14 +15,10 @@ function srcSetFor(shot) {
   return undefined
 }
 
-// skeleton handoff: the frame shimmers until its picture arrives, then the
-// shimmer's own sweep uncovers it (no hard swap). Cached images are marked at once.
-const markLoaded = el => { if (el && el.complete && el.naturalWidth) el.dataset.loaded = '1' }
-
 export function Frame({ shot, eager = false, host, sizes }) {
   const { L } = useLang()
   const wide = shot.kind === 'web'
-  const img = <img src={shot.src} srcSet={srcSetFor(shot)} sizes={sizes || (wide ? '(max-width: 720px) 84vw, 860px' : '(max-width: 720px) 42vw, 250px')} width={shot.w} height={shot.h} alt={L(shot.cap)} loading={eager ? 'eager' : 'lazy'} decoding="async" ref={markLoaded} onLoad={e => { e.currentTarget.dataset.loaded = '1' }} />
+  const img = <img src={shot.src} srcSet={srcSetFor(shot)} sizes={sizes || (wide ? '(max-width: 720px) 84vw, 860px' : '(max-width: 720px) 42vw, 250px')} width={shot.w} height={shot.h} alt={L(shot.cap)} loading={eager ? 'eager' : 'lazy'} decoding="async" />
   if (shot.kind === 'phone') return <span className="frame frame-phone">{img}</span>
   if (shot.kind === 'panel') return <span className="frame frame-panel">{img}</span>
   return (
