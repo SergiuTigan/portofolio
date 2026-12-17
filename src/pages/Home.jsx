@@ -1,15 +1,15 @@
-import Film from '../components/Film.jsx'
+import Hero from '../components/Hero.jsx'
 import Products from '../components/Products.jsx'
-import Route from '../components/Route.jsx'
+import Clients from '../components/Clients.jsx'
 import About from '../components/About.jsx'
 import Contact from '../components/Contact.jsx'
 
 export default function Home({ onOpen, onJump }) {
   return (
     <main id="main">
-      <Film onOpen={onOpen} onJump={onJump} />
+      <Hero onJump={onJump} />
       <Products onOpen={onOpen} />
-      <Route onOpen={onOpen} onJump={onJump} />
+      <Clients onOpen={onOpen} />
       <About />
       <Contact />
     </main>

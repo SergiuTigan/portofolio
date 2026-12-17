@@ -55,11 +55,7 @@ export default function Contact() {
               </label>
               <input name="website" type="text" tabIndex={-1} autoComplete="off" style={{ position: 'absolute', left: -9999, width: 1, height: 1, opacity: 0 }} aria-hidden="true" />
               <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-                <button className={'btn btn-signal btn-morph' + (state === 'sending' ? ' is-sending' : '')} type="submit" disabled={state === 'sending'} aria-busy={state === 'sending'}>
-                  <span className="morph-label">{L(T('Send message', 'Trimite mesajul'))}</span>
-                  <span className="morph-bar" aria-hidden><i /></span>
-                  {state === 'sending' && <span className="sr-only">{L(T('Sending…', 'Se trimite…'))}</span>}
-                </button>
+                <button className="btn btn-signal" type="submit" disabled={state === 'sending'}>{state === 'sending' ? L(T('Sending…', 'Se trimite…')) : L(T('Send message', 'Trimite mesajul'))}</button>
                 {state === 'error' && <span className="form-error">{L(T('The message did not send. Email me directly at sergiu@tigan.dev.', 'Mesajul nu s-a trimis. Scrie-mi direct la sergiu@tigan.dev.'))}</span>}
               </div>
             </form>
