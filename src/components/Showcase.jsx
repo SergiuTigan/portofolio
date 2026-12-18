@@ -2,13 +2,13 @@
 // Zoom (the headline you fly through), Horae (a laptop that opens),
 // Alfred (a sideways reel that leans with your speed), Job Check (words that
 // light up), Dobby and Iron Pulse (cards that stack).
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { T } from '../data.js'
 import { PRODUCTS } from '../products.js'
 import SHOTS from '../shots.json'
 import { useLang } from '../lib/i18n.jsx'
-import { useFrame, Count, Rise } from '../lib/hooks.jsx'
-import { progress, near, range, ease, smooth, lerp, clamp, motion, reduced } from '../lib/scroll.js'
+import { useFrame, useTracked, Count, Rise } from '../lib/hooks.jsx'
+import { progress, near, range, ease, smooth, lerp, clamp, view, reduced, set, onMeasure } from '../lib/scroll.js'
 import Logo from '../Logo.jsx'
 
 const P = Object.fromEntries(PRODUCTS.map(p => [p.id, p]))
@@ -37,23 +37,24 @@ function Figures({ p }) {
 /* ── Five products: the headline grows past the camera, the cards land behind it ── */
 export function Zoom({ onJump }) {
   const { L } = useLang()
-  const sec = useRef(null), h = useRef(null), cards = useRef([])
+  const sec = useTracked(), h = useRef(null), cards = useRef([])
   const covers = {
     horae: '/shots/horae/dashboard-800.webp', alfred: '/shots/alfred/ios-today-400.webp', jobcheck: '/shots/jobcheck/02-panel-verdict-detail-400.webp',
     dobby: '/shots/dobby/mobile-01-dashboard-400.webp', ironpulse: '/shots/ironpulse/ios-10-client-live-set-logging-400.webp',
   }
   useFrame(() => {
     const el = sec.current
-    if (!el || !near(el)) return
+    if (!view.moved || !el || !near(el)) return
     const p = progress(el)
     const z = range(p, 0.05, 0.55)
-    h.current.style.transform = `scale(${1 + z ** 2.4 * 38})`
-    h.current.style.opacity = String(1 - range(p, 0.38, 0.55))
+    const ho = 1 - range(p, 0.38, 0.55)
+    set(h.current, 'opacity', ho.toFixed(3))
+    if (ho > 0) set(h.current, 'transform', `scale(${(1 + z ** 2.4 * 38).toFixed(3)})`)
     cards.current.forEach((c, i) => {
       if (!c) return
       const k = ease(range(p, 0.42 + i * 0.05, 0.72 + i * 0.05))
-      c.style.opacity = String(k)
-      c.style.transform = `translateY(${(1 - k) * 80}px) scale(${0.86 + k * 0.14}) rotateX(${(1 - k) * 25}deg)`
+      set(c, 'opacity', k.toFixed(3))
+      set(c, 'transform', k >= 1 ? 'none' : `translate3d(0,${((1 - k) * 80).toFixed(1)}px,0) scale(${(0.86 + k * 0.14).toFixed(4)}) rotateX(${((1 - k) * 25).toFixed(2)}deg)`)
     })
   })
   return (
@@ -80,19 +81,19 @@ export function Zoom({ onJump }) {
 export function Horae({ onOpen }) {
   const { L } = useLang()
   const p = P.horae
-  const sec = useRef(null), lid = useRef(null), lap = useRef(null), ph = useRef(null), scr = useRef(null)
+  const sec = useTracked(), lid = useRef(null), lap = useRef(null), ph = useRef(null), scr = useRef(null)
   const views = ['dashboard', 'production-calendar', 'stock'].map(f => shot('horae', f))
   useFrame(() => {
     const el = sec.current
-    if (!el || !near(el)) return
+    if (!view.moved || !el || !near(el)) return
     const q = progress(el)
     const open = ease(range(q, 0.02, 0.32))
-    lid.current.style.transform = `rotateX(${lerp(-92, 0, open)}deg)`
-    lap.current.style.transform = `rotateX(${lerp(28, 8, open)}deg) rotateY(${lerp(-18, -8, open)}deg) translateY(${lerp(10, 0, open)}%)`
-    scr.current.style.transform = `translateY(${-smooth(range(q, 0.38, 0.9)) * (200 / 3)}%)`
+    set(lid.current, 'transform', `rotateX(${lerp(-92, 0, open).toFixed(2)}deg)`)
+    set(lap.current, 'transform', `rotateX(${lerp(28, 8, open).toFixed(2)}deg) rotateY(${lerp(-18, -8, open).toFixed(2)}deg) translate3d(0,${lerp(10, 0, open).toFixed(2)}%,0)`)
+    set(scr.current, 'transform', `translate3d(0,${(-smooth(range(q, 0.38, 0.9)) * (200 / 3)).toFixed(3)}%,0)`)
     const sw = ease(range(q, 0.3, 0.55))
-    ph.current.style.transform = `translate3d(${(1 - sw) * 60}vw,${(1 - sw) * -20}svh,0) rotateY(${(1 - sw) * -70}deg) rotateZ(${(1 - sw) * 12}deg)`
-    ph.current.style.opacity = String(sw)
+    set(ph.current, 'transform', `translate3d(${((1 - sw) * 60).toFixed(2)}vw,${((1 - sw) * -20).toFixed(2)}svh,0) rotateY(${((1 - sw) * -70).toFixed(2)}deg) rotateZ(${((1 - sw) * 12).toFixed(2)}deg)`)
+    set(ph.current, 'opacity', sw.toFixed(3))
   })
   return (
     <section className="horae" id="p-horae" ref={sec} aria-labelledby="horae-h">
@@ -131,21 +132,24 @@ export function Horae({ onOpen }) {
 export function Alfred({ onOpen }) {
   const { L } = useLang()
   const p = P.alfred
-  const sec = useRef(null), track = useRef(null), ln = useRef(null), now = useRef(null)
+  const sec = useTracked(), track = useRef(null), ln = useRef(null), now = useRef(null)
   const slides = useRef([])
   const skew = useRef(0)
+  const travel = useRef(0)
+  // how far the reel travels: measured with the layout, never during a frame
+  useEffect(() => onMeasure(() => { const tr = track.current; if (tr) travel.current = Math.max(0, tr.scrollWidth - window.innerWidth + window.innerWidth * 0.12) }), [])
   const idx = useRef(-1)
   const views = ['web-chat', 'web-training', 'web-nutrition', 'web-goals', 'web-calendar'].map(f => shot('alfred', f))
   useFrame(() => {
     const el = sec.current
     if (!el || !near(el)) return
     const k = range(progress(el), 0.05, 0.95)
-    const tr = track.current
-    const travel = Math.max(0, tr.scrollWidth - window.innerWidth + window.innerWidth * 0.12)
-    tr.style.transform = `translate3d(${-k * travel}px,0,0)`
-    skew.current = lerp(skew.current, reduced() ? 0 : clamp(motion.vel * 0.25, -8, 8), 0.12)
-    slides.current.forEach(s => { if (s) s.style.transform = `skewX(${-skew.current * 0.6}deg) rotate(${skew.current * 0.15}deg)` })
-    ln.current.style.transform = `scaleX(${k})`
+    set(track.current, 'transform', `translate3d(${(-k * travel.current).toFixed(1)}px,0,0)`)
+    skew.current = lerp(skew.current, reduced() ? 0 : clamp(view.vel * 0.25, -8, 8), 0.12)
+    if (Math.abs(skew.current) < 0.02) skew.current = 0
+    const sk = `skewX(${(-skew.current * 0.6).toFixed(2)}deg) rotate(${(skew.current * 0.15).toFixed(2)}deg)`
+    slides.current.forEach(s => set(s, 'transform', sk))
+    set(ln.current, 'transform', `scaleX(${k.toFixed(4)})`)
     const i = Math.min(views.length - 1, Math.floor(k * views.length))
     if (i !== idx.current) { idx.current = i; now.current.textContent = '0' + (i + 1) }
   })
@@ -179,7 +183,7 @@ export function Alfred({ onOpen }) {
 /* ── Job Check: the paragraph lights up word by word ── */
 export function JobCheck({ onOpen }) {
   const { L, lang } = useLang()
-  const sec = useRef(null), panel = useRef(null), words = useRef([])
+  const sec = useTracked(), panel = useRef(null), words = useRef([]), lit = useRef(0)
   const text = L(T(
     'Reads a job post wherever you find it and answers one question: apply, maybe or skip. Hard filters first: location, remote rules, visa, language. Then it researches the company: reviews, funding, layoffs, salaries. A yes lands straight in Alfred’s pipeline.',
     'Citește un anunț oriunde îl găsești și răspunde la o singură întrebare: aplic, poate sau nu. Întâi filtrele dure: locație, remote, viză, limbă. Apoi cercetează compania: recenzii, finanțare, concedieri, salarii. Un da ajunge direct în pipeline-ul lui Alfred.'
@@ -188,12 +192,17 @@ export function JobCheck({ onOpen }) {
   const list = text.split(' ')
   useFrame(() => {
     const el = sec.current
-    if (!el || !near(el)) return
+    if (!view.moved || !el || !near(el)) return
     const q = progress(el)
     const n = reduced() ? list.length : Math.floor(range(q, 0.08, 0.85) * list.length)
-    words.current.forEach((w, i) => { if (w) w.style.opacity = i < n ? '1' : '.16' })
+    // only the words that changed state are touched
+    if (n !== lit.current) {
+      const [a, b] = n > lit.current ? [lit.current, n] : [n, lit.current]
+      for (let i = a; i < b; i++) words.current[i]?.classList.toggle('lit', i < n)
+      lit.current = n
+    }
     const r = ease(range(q, 0, 0.5))
-    panel.current.style.transform = `perspective(900px) rotateY(${lerp(-35, -8, r)}deg) rotateX(${lerp(12, 4, r)}deg) translateY(${lerp(60, 0, r)}px)`
+    set(panel.current, 'transform', `perspective(900px) rotateY(${lerp(-35, -8, r).toFixed(2)}deg) rotateX(${lerp(12, 4, r).toFixed(2)}deg) translate3d(0,${lerp(60, 0, r).toFixed(1)}px,0)`)
   })
   return (
     <section className="job" id="p-jobcheck" ref={sec} aria-labelledby="job-h">
@@ -213,6 +222,22 @@ export function JobCheck({ onOpen }) {
 export function More({ onOpen }) {
   const { L } = useLang()
   const cards = useRef([])
+  const shades = useRef([])
+  const stack = useRef(null)
+  // natural (unstuck) positions, computed from heights: sticky elements can't be measured mid-scroll
+  const geo = useRef([])
+  useEffect(() => onMeasure(() => {
+    const st = stack.current
+    if (!st) return
+    const r = st.getBoundingClientRect()
+    let top = r.top + window.scrollY
+    geo.current = cards.current.map((c, i) => {
+      const h = c.offsetHeight
+      const g = { top, h, stick: 84 + i * 22 }
+      top += h + parseFloat(getComputedStyle(c).marginBottom)
+      return g
+    })
+  }), [])
   const items = [
     { p: P.dobby, n: '04', h: T('Office lunch, without the spreadsheet.', 'Prânzul la birou, fără Excel.'),
       d: T('The caterer sends the menu as an Excel file. Dobby turns it into a week where you pick lunch, pass a meal to a colleague or claim theirs.', 'Firma de catering trimite meniul ca Excel. Dobby îl transformă într-o săptămână în care îți alegi prânzul, pasezi masa unui coleg sau o revendici pe a lui.'),
@@ -222,19 +247,21 @@ export function More({ onOpen }) {
       v: ['ios-01-trainer-dashboard-signals', 'ios-10-client-live-set-logging', 'ios-05-trainer-client-plateau-chart'].map(f => <img key={f} src={`/shots/ironpulse/${f}-400.webp`} alt={L(shot('ironpulse', f).cap)} loading="lazy" decoding="async" width="400" height="870" />) },
   ]
   useFrame(() => {
-    cards.current.forEach((c, i) => {
-      const nx = cards.current[i + 1]
-      if (!c || !nx) return
-      const a = c.getBoundingClientRect(), b = nx.getBoundingClientRect()
-      const k = clamp(1 - (b.top - a.top) / Math.max(1, a.height))
-      c.style.transform = `scale(${1 - k * 0.06})`
-      c.style.setProperty('--dim', String(k * 0.35))
-    })
+    const g = geo.current
+    if (!view.moved || g.length < 2) return
+    const y = view.y
+    if (y + view.vh < g[0].top || y > g[g.length - 1].top + g[g.length - 1].h) return
+    const at = i => Math.max(g[i].stick, g[i].top - y)
+    for (let i = 0; i < g.length - 1; i++) {
+      const k = clamp(1 - (at(i + 1) - at(i)) / Math.max(1, g[i].h))
+      set(cards.current[i], 'transform', `scale(${(1 - k * 0.06).toFixed(4)})`)
+      set(shades.current[i], 'opacity', (k * 0.35).toFixed(3))
+    }
   })
   return (
     <section className="more" aria-labelledby="more-h">
       <Rise id="more-h" lines={[L(T('And two more,', 'Și încă două,')), { text: L(T('used every day.', 'folosite zilnic.')), dim: true }]} />
-      <div className="stack">
+      <div className="stack" ref={stack}>
         {items.map(({ p, n, h, d, v }, i) => (
           <article className="sc" id={'p-' + p.id} key={p.id} style={{ '--i': i }} ref={el => { cards.current[i] = el }}>
             <div className="t">
@@ -245,6 +272,7 @@ export function More({ onOpen }) {
               <CaseLink id={p.id} onOpen={onOpen} className="btn sm">{L(T('Case study', 'Studiul de caz'))}</CaseLink>
             </div>
             <div className="v">{v}</div>
+            <div className="shade" ref={el => { shades.current[i] = el }} />
           </article>
         ))}
       </div>

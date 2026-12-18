@@ -2,7 +2,7 @@
 // down and becomes the lid of an exploded view of the stack every product runs
 // on. Loaded after the page content (dynamic import), driven by scroll progress.
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, MeshPhysicalMaterial, MeshBasicMaterial,
+  WebGLRenderer, Scene, MeshStandardMaterial, PerspectiveCamera, Group, Mesh, MeshPhysicalMaterial, MeshBasicMaterial,
   ExtrudeGeometry, Box3, Vector3, PMREMGenerator, DirectionalLight, LineSegments, EdgesGeometry,
   BoxGeometry, LineBasicMaterial, PlaneGeometry, CanvasTexture, SphereGeometry, CylinderGeometry,
   SRGBColorSpace, ACESFilmicToneMapping,
@@ -22,6 +22,8 @@ export const LAYERS = [
 ]
 const PW = 2.6, PD = 1.7, GAP = 0.62
 
+const textures = []
+let upload = null
 function faceTexture(src, i) {
   const cv = document.createElement('canvas')
   cv.width = 1024; cv.height = Math.round(1024 * PD / PW)
@@ -29,6 +31,7 @@ function faceTexture(src, i) {
   x.fillStyle = '#fbfbf9'; x.fillRect(0, 0, cv.width, cv.height)
   const t = new CanvasTexture(cv)
   t.colorSpace = SRGBColorSpace; t.anisotropy = 4
+  textures.push(t)
   if (!src) {
     const lines = i === 0
       ? ['POST  /orders            201', 'tenant  lumiere         scoped', 'GET   /stock/lots        200', 'PATCH /tasks/42          200', 'WS    task.updated  →  4 clients']
@@ -45,17 +48,25 @@ function faceTexture(src, i) {
     x.drawImage(im, (cv.width - W) / 2, y, W, h)
     if (ar < 1) { x.drawImage(im, (cv.width - W) / 2 - W * 1.15, y + 20, W, h); x.drawImage(im, (cv.width - W) / 2 + W * 1.15, y + 20, W, h) }
     t.needsUpdate = true
+    upload?.(t)
   }
   im.src = src
   return t
 }
 
 export function createStage({ canvas, labels }) {
-  const R = new WebGLRenderer({ canvas, antialias: true, alpha: true })
-  R.setPixelRatio(Math.min(2, window.devicePixelRatio))
+  textures.length = 0
+  const R = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
+  // a full-screen canvas at 3x is 9x the pixels for no visible gain: cap it
+  const dpr = () => Math.min(window.innerWidth < 720 ? 1.5 : 1.75, window.devicePixelRatio || 1)
+  R.setPixelRatio(dpr())
   R.outputColorSpace = SRGBColorSpace
   R.toneMapping = ACESFilmicToneMapping
   R.toneMappingExposure = 1.0
+  // reading the shader log forces the driver to finish compiling right now (a ~900 ms freeze)
+  R.debug.checkShaderErrors = false
+  // screens that arrive later go to the GPU right away, not on the frame they first show
+  upload = t => { try { R.initTexture(t) } catch { /* ignore */ } }
 
   const scene = new Scene()
   const pm = new PMREMGenerator(R)
@@ -70,7 +81,7 @@ export function createStage({ canvas, labels }) {
   const red = new MeshPhysicalMaterial({ color: 0xe0303f, metalness: 0.45, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12 })
   const mark = new Group()
   data.paths.forEach((p, k) => {
-    const g = new ExtrudeGeometry(SVGLoader.createShapes(p), { depth: 16, bevelEnabled: true, bevelThickness: 2.2, bevelSize: 1.4, bevelSegments: 6, curveSegments: 24 })
+    const g = new ExtrudeGeometry(SVGLoader.createShapes(p), { depth: 16, bevelEnabled: true, bevelThickness: 2.2, bevelSize: 1.4, bevelSegments: 4, curveSegments: 16 })
     mark.add(new Mesh(g, k === 0 ? alu : red))
   })
   const c = new Box3().setFromObject(mark).getCenter(new Vector3())
@@ -81,10 +92,11 @@ export function createStage({ canvas, labels }) {
   lid.add(mark)
   world.add(lid)
 
-  // the plates, real screens on top
+  // the plates, real screens on top (one shared, cheaper material)
+  const plateMat = new MeshStandardMaterial({ color: 0xf4f4f2, metalness: 0.15, roughness: 0.5 })
   const plates = LAYERS.map(([, , src], i) => {
     const g = new Group()
-    g.add(new Mesh(new RoundedBoxGeometry(PW, 0.08, PD, 4, 0.035), new MeshPhysicalMaterial({ color: 0xf4f4f2, metalness: 0.2, roughness: 0.45, clearcoat: 0.8 })))
+    g.add(new Mesh(new RoundedBoxGeometry(PW, 0.08, PD, 4, 0.035), plateMat))
     const face = new Mesh(new PlaneGeometry(PW * 0.96, PD * 0.94), new MeshBasicMaterial({ map: faceTexture(src, i), toneMapped: false }))
     face.rotation.x = -Math.PI / 2
     face.position.y = 0.042
@@ -123,6 +135,7 @@ export function createStage({ canvas, labels }) {
   let W = 0, H = 0, tx = 0, ty = 0
   const size = () => {
     W = canvas.clientWidth; H = canvas.clientHeight
+    R.setPixelRatio(dpr())
     R.setSize(W, H, false)
     cam.aspect = W / Math.max(1, H)
     cam.updateProjectionMatrix()
@@ -137,7 +150,9 @@ export function createStage({ canvas, labels }) {
     const narrow = W < 720
     // 0–.1 hero · .1–.42 the mark turns and lies down · .3–.78 the stack explodes · .5–.9 requests flow · .9–1 it sinks away
     const turn = smooth(range(p, 0.1, 0.42)), boom = ease(range(p, 0.3, 0.78)), out = smooth(range(p, 0.9, 1))
-    tx = lerp(tx, still ? 0 : mx, 0.06); ty = lerp(ty, still ? 0 : my, 0.06)
+    const nx = lerp(tx, still ? 0 : mx, 0.06), ny = lerp(ty, still ? 0 : my, 0.06)
+    settle = Math.abs(nx - tx) + Math.abs(ny - ty)
+    tx = nx; ty = ny
     const idle = still ? 0 : Math.sin(t / 2400) * 0.06
 
     const camR = lerp(narrow ? 17 : 7.2, narrow ? 17.5 : 10, turn), camY = lerp(0.2, 4.4, turn), camA = lerp(0, 0.62, turn) + out * 0.5
@@ -159,8 +174,12 @@ export function createStage({ canvas, labels }) {
       g.rotation.y = (1 - k) * 0.6
       v.set(PW / 2 + 0.05, g.position.y, 0).applyMatrix4(world.matrixWorld).project(cam)
       const L = labEls[i]
-      L.style.opacity = String(range(p, 0.45 + i * 0.05, 0.53 + i * 0.05) * (1 - range(p, 0.9, 0.95)))
-      L.style.transform = `translate(${(v.x * 0.5 + 0.5) * W + 8}px,${(-v.y * 0.5 + 0.5) * H - 10}px)`
+      const o = (range(p, 0.45 + i * 0.05, 0.53 + i * 0.05) * (1 - range(p, 0.9, 0.95))).toFixed(3)
+      if (L._o !== o) { L._o = o; L.style.opacity = o }
+      if (o !== '0.000') {
+        const tr = `translate3d(${((v.x * 0.5 + 0.5) * W + 8).toFixed(1)}px,${((-v.y * 0.5 + 0.5) * H - 10).toFixed(1)}px,0)`
+        if (L._t !== tr) { L._t = tr; L.style.transform = tr }
+      }
     })
 
     const flow = range(p, 0.5, 0.56) * (1 - range(p, 0.88, 0.92))
@@ -175,9 +194,14 @@ export function createStage({ canvas, labels }) {
       m.scale.setScalar(flow * (1 - Math.abs(u - 0.5)))
     })
 
-    canvas.style.opacity = String(clamp(1 - out * 0.9))
+    const co = clamp(1 - out * 0.9).toFixed(3)
+    if (canvas._o !== co) { canvas._o = co; canvas.style.opacity = co }
     R.render(scene, cam)
   }
+
+  // true while the pointer lag (tx/ty) is still catching up
+  let settle = 0
+  const settling = () => settle > 0.0005
 
   function dispose() {
     window.removeEventListener('resize', size)
@@ -185,5 +209,13 @@ export function createStage({ canvas, labels }) {
     R.dispose()
   }
 
-  return { render, dispose }
+  // compile the shaders off the main thread where the driver allows it, so the
+  // first frame doesn't freeze the page
+  // everything is compiled while visible (hidden meshes would compile on first sight, mid-scroll)
+  const hidden = [...plates, ...packets, beam]
+  hidden.forEach(o => { o.visible = true })
+  const ready = (R.compileAsync ? R.compileAsync(scene, cam).catch(() => {}) : Promise.resolve())
+    .then(() => { textures.forEach(t => R.initTexture(t)); hidden.forEach(o => { o.visible = false }) })
+
+  return { render, dispose, settling, ready }
 }
