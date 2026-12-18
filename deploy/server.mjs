@@ -8,6 +8,36 @@ import { extname, join, normalize } from 'node:path'
 import contact from '../api/contact.js'
 
 const ROOT = new URL('../dist/', import.meta.url).pathname
+const STARTED = Date.now()
+const VERSION = process.env.SOURCE_COMMIT || process.env.APP_VERSION || 'dev'
+
+// Same headers on every response. The CSP allows exactly what the page uses:
+// its own files, Datadog RUM intake (EU) and Amplitude (EU).
+const SECURITY = {
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
+  'Content-Security-Policy': [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    "connect-src 'self' https://browser-intake-datadoghq.eu https://*.browser-intake-datadoghq.eu https://api.eu.amplitude.com https://*.eu.amplitude.com",
+    "worker-src 'self' blob:",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; '),
+}
+
+// one JSON line per request: easy to ship to Datadog Logs later, cheap now
+const log = (req, status, ms) => {
+  if (req.url === '/healthz') return
+  console.log(JSON.stringify({ t: new Date().toISOString(), m: req.method, p: req.url.split('?')[0], s: status, ms, ua: (req.headers['user-agent'] || '').slice(0, 120), v: VERSION }))
+}
 const PORT = Number(process.env.PORT || 3000)
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript',
@@ -42,7 +72,9 @@ function pack(file, body, enc) {
 }
 
 async function send(res, file, status = 200, req) {
-  const headers = { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', Vary: 'Accept-Encoding' }
+  const headers = { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', Vary: 'Accept-Encoding', ...SECURITY }
+  // the old standalone page under /bg-sezon15 has its own inline script and Google Fonts
+  if (file.includes('/bg-sezon15/')) delete headers['Content-Security-Policy']
   if (file.includes('/assets/')) headers['Cache-Control'] = 'public, max-age=31536000, immutable'
   else if (/\.(webp|png|jpg|svg|pdf|woff2)$/.test(file)) headers['Cache-Control'] = 'public, max-age=604800'
   else if (file.endsWith('.html')) headers['Cache-Control'] = 'public, max-age=0, must-revalidate'
@@ -65,10 +97,16 @@ function vercelRes(res) {
 }
 
 http.createServer(async (req, res) => {
+  const t0 = Date.now()
+  res.on('finish', () => log(req, res.statusCode, Date.now() - t0))
   try {
     const url = new URL(req.url, 'http://local')
     const path = decodeURIComponent(url.pathname)
 
+    if (path === '/healthz') {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+      return res.end(JSON.stringify({ ok: true, version: VERSION, uptime_s: Math.round((Date.now() - STARTED) / 1000) }))
+    }
     if (path === '/api/contact') {
       let raw = ''
       for await (const chunk of req) { raw += chunk; if (raw.length > 20000) break }

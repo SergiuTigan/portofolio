@@ -98,7 +98,7 @@ export default function Stage({ onJump }) {
             <span className="rl"><span className="dim">{L(T('And keep them running.', 'Și le țin în viață.'))}</span></span>
           </h1>
           <div className="cta">
-            <button className="btn ink" onClick={() => onJump('products')}>{L(T('See the products', 'Vezi produsele'))}</button>
+            <button className="btn ink" data-track="CTA Clicked" data-label="See the products" onClick={() => onJump('products')}>{L(T('See the products', 'Vezi produsele'))}</button>
             <a className="btn" href="/Sergiu_Tigan_CV.pdf" download="Sergiu_Tigan_CV.pdf">{L(T('Download CV', 'Descarcă CV'))}</a>
           </div>
           <dl className="proof">

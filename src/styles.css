@@ -416,3 +416,18 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
   *, *::before, *::after { animation: none !important; }
   .rise .rl > span, .wm span, .how div, .photo, .photo img { transform: none !important; opacity: 1 !important; transition: none !important; clip-path: none !important; }
 }
+
+/* ── consent card ── */
+.consent { position: fixed; left: var(--g); bottom: 20px; z-index: 50; width: min(420px, calc(100% - 2 * var(--g))); background: var(--card); border-radius: 16px; padding: 18px; box-shadow: var(--shadow), 0 0 0 1px var(--line); display: grid; gap: 10px; font-size: 14px; transform-origin: bottom left; animation: pop 0.25s var(--ease); }
+.consent p b { font-size: 15px; }
+.consent a { color: var(--ink); }
+.consent .row { justify-content: flex-end; }
+
+/* ── privacy page ── */
+.legal { padding: 120px 0 100px; }
+.narrow { width: min(720px, calc(100% - 2 * var(--g))); }
+.legal h1 { font: 650 clamp(36px, 5vw, 60px)/1.02 var(--font); letter-spacing: -0.04em; margin: 14px 0 40px; }
+.legal section { padding: 22px 0; border-top: 1px solid var(--line); }
+.legal h2 { font: 600 19px var(--font); letter-spacing: -0.01em; margin-bottom: 8px; }
+.legal section p { color: var(--soft); }
+.legal .choice .row { margin-top: 14px; }

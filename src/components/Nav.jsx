@@ -53,7 +53,7 @@ export default function Nav({ onHome, onJump }) {
           <span>Sergiu Țigan</span>
         </button>
         <nav className="links" aria-label="Primary">
-          {links.map(([id, label]) => <button key={id} onClick={() => go(id)}>{L(label)}</button>)}
+          {links.map(([id, label]) => <button key={id} data-track="Nav Clicked" data-label={id} onClick={() => go(id)}>{L(label)}</button>)}
         </nav>
         <div className="nav-r">
           <div className="seg" role="group" aria-label="Language">
@@ -64,7 +64,7 @@ export default function Nav({ onHome, onJump }) {
         </div>
         {menu && (
           <nav id="sheet" className="sheet" aria-label={L(T('Menu', 'Meniu'))}>
-            {links.map(([id, label]) => <button key={id} onClick={() => go(id)}>{L(label)}</button>)}
+            {links.map(([id, label]) => <button key={id} data-track="Nav Clicked" data-label={id} onClick={() => go(id)}>{L(label)}</button>)}
             <a href="/Sergiu_Tigan_CV.pdf" download="Sergiu_Tigan_CV.pdf" onClick={() => setMenu(false)}>{L(T('Download CV', 'Descarcă CV'))}</a>
           </nav>
         )}
