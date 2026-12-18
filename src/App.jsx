@@ -6,10 +6,9 @@ import { LangContext, loadLang, saveLang } from './lib/i18n.jsx'
 import { useRoute } from './lib/router.js'
 import { ORDER } from './lib/meta.js'
 import { metaFor } from './lib/seo.js'
-import Header from './components/Header.jsx'
+import Nav from './components/Nav.jsx'
+import { scrollToEl, jumpTop } from './lib/scroll.js'
 import Footer from './components/Footer.jsx'
-import XRay from './components/XRay.jsx'
-import Cursor from './components/Cursor.jsx'
 import Home from './pages/Home.jsx'
 import Case from './pages/Case.jsx'
 
@@ -44,13 +43,13 @@ export default function App({ path, lang: initialLang }) {
   const openCase = useCallback(id => {
     if (!CASES.some(c => c.id === id)) return
     navigate('/work/' + id)
-    window.scrollTo(0, 0)
+    jumpTop()
   }, [navigate])
 
-  const goHome = useCallback(() => { navigate('/'); window.scrollTo({ top: 0 }) }, [navigate])
+  const goHome = useCallback(() => { navigate('/'); jumpTop() }, [navigate])
 
   const jump = useCallback(id => {
-    const go = () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const go = () => scrollToEl(document.getElementById(id))
     if (route.view !== 'home') { navigate('/'); setTimeout(go, 60) } else go()
   }, [route.view, navigate])
 
@@ -72,13 +71,11 @@ export default function App({ path, lang: initialLang }) {
   return (
     <LangContext.Provider value={{ lang, setLang }}>
       <a className="skip" href="#main">Skip to content</a>
-      <Header onHome={goHome} onJump={jump} />
+      <Nav onHome={goHome} onJump={jump} />
       {route.view === 'home'
         ? <Home onOpen={openCase} onJump={jump} />
         : <Case key={route.id} id={route.id} onOpen={openCase} onHome={goHome} />}
       <Footer />
-      <XRay />
-      <Cursor />
     </LangContext.Provider>
   )
 }

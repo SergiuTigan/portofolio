@@ -1,15 +1,19 @@
-import Hero from '../components/Hero.jsx'
-import Products from '../components/Products.jsx'
-import Clients from '../components/Clients.jsx'
+import Stage from '../components/Stage.jsx'
+import { Zoom, Horae, Alfred, JobCheck, More } from '../components/Showcase.jsx'
+import Timeline from '../components/Timeline.jsx'
 import About from '../components/About.jsx'
 import Contact from '../components/Contact.jsx'
 
 export default function Home({ onOpen, onJump }) {
   return (
     <main id="main">
-      <Hero onJump={onJump} />
-      <Products onOpen={onOpen} />
-      <Clients onOpen={onOpen} />
+      <Stage onJump={onJump} />
+      <Zoom onJump={onJump} />
+      <Horae onOpen={onOpen} />
+      <Alfred onOpen={onOpen} />
+      <JobCheck onOpen={onOpen} />
+      <More onOpen={onOpen} />
+      <Timeline onOpen={onOpen} />
       <About />
       <Contact />
     </main>
