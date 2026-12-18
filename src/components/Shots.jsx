@@ -46,7 +46,7 @@ export function Gallery({ id, host }) {
       <div className="gallery-strip" ref={strip}>
         {shots.map((s, i) => (
           <figure key={s.src} className={'g-item g-' + s.kind}>
-            <button className="g-btn" onClick={() => setOpen(i)} title={L(T('Enlarge', 'Mărește'))}>
+            <button className="g-btn" data-track="Screenshot Opened" data-label={s.src.split('/').slice(-2).join('/')} onClick={() => setOpen(i)} title={L(T('Enlarge', 'Mărește'))}>
               <Frame shot={s} host={host} />
             </button>
             <figcaption>{L(s.cap)}</figcaption>

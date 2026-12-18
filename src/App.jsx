@@ -8,9 +8,13 @@ import { metaFor } from './lib/seo.js'
 import Nav from './components/Nav.jsx'
 import { scrollToEl, jumpTop } from './lib/scroll.js'
 import Footer from './components/Footer.jsx'
+import Consent from './components/Consent.jsx'
+import { initAnalytics, page, track, setUserProps } from './lib/analytics.js'
+import { startTracking } from './lib/tracking.js'
 import Home from './pages/Home.jsx'
 // case pages are a separate chunk: the home page doesn't download them
 const Case = lazy(() => import('./pages/Case.jsx'))
+const Privacy = lazy(() => import('./pages/Privacy.jsx'))
 
 // `path` and `lang` are given when prerendering (no window); the browser reads its own.
 export default function App({ path, lang: initialLang }) {
@@ -19,14 +23,21 @@ export default function App({ path, lang: initialLang }) {
   useEffect(() => { const l = loadLang(); if (l !== 'en') setLangState(l) }, [])
   const [route, navigate] = useRoute(path)
 
-  const setLang = l => { setLangState(l); saveLang(l) }
+  const setLang = l => { if (l !== lang) track('Language Changed', { from: lang, to: l }); setLangState(l); saveLang(l) }
 
-  useEffect(() => { document.documentElement.lang = lang }, [lang])
+  useEffect(() => { document.documentElement.lang = lang; setUserProps({ lang }) }, [lang])
+
+  // measurement starts after the page is up; nothing here blocks rendering
+  useEffect(() => {
+    initAnalytics()
+    return startTracking(() => window.location.pathname)
+  }, [])
+  useEffect(() => { page(window.location.pathname, { lang }) }, [route]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // title, description, canonical and social tags follow the route (the first
   // load already has them from the prerendered HTML)
   useEffect(() => {
-    const m = metaFor(route.view === 'case' ? '/work/' + route.id : '/')
+    const m = metaFor(route.view === 'case' ? '/work/' + route.id : route.view === 'privacy' ? '/privacy' : '/')
     document.title = m.title
     const set = (sel, attr, v) => document.querySelector(sel)?.setAttribute(attr, v)
     set('link[rel="canonical"]', 'href', m.url)
@@ -48,6 +59,7 @@ export default function App({ path, lang: initialLang }) {
     jumpTop()
   }, [navigate])
 
+  const openPrivacy = useCallback(() => { navigate('/privacy'); jumpTop() }, [navigate])
   const goHome = useCallback(() => { navigate('/'); jumpTop() }, [navigate])
 
   const jump = useCallback(id => {
@@ -74,10 +86,11 @@ export default function App({ path, lang: initialLang }) {
     <LangContext.Provider value={{ lang, setLang }}>
       <a className="skip" href="#main">Skip to content</a>
       <Nav onHome={goHome} onJump={jump} />
-      {route.view === 'home'
-        ? <Home onOpen={openCase} onJump={jump} />
-        : <Suspense fallback={<main id="main" className="case" style={{ minHeight: '100vh' }} />}><Case key={route.id} id={route.id} onOpen={openCase} onHome={goHome} /></Suspense>}
-      <Footer />
+      {route.view === 'home' && <Home onOpen={openCase} onJump={jump} />}
+      {route.view === 'case' && <Suspense fallback={<main id="main" className="case" style={{ minHeight: '100vh' }} />}><Case key={route.id} id={route.id} onOpen={openCase} onHome={goHome} /></Suspense>}
+      {route.view === 'privacy' && <Suspense fallback={<main id="main" className="legal" style={{ minHeight: '100vh' }} />}><Privacy onHome={goHome} /></Suspense>}
+      <Footer onPrivacy={openPrivacy} />
+      <Consent onPrivacy={openPrivacy} />
     </LangContext.Provider>
   )
 }

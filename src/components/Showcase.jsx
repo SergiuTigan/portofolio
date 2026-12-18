@@ -64,7 +64,7 @@ export function Zoom({ onJump }) {
         <ul className="grid5">
           {PRODUCTS.map((p, i) => (
             <li key={p.id} ref={n => { cards.current[i] = n }} className="card">
-              <button onClick={() => onJump('p-' + p.id)}>
+              <button data-track="Product Card Clicked" data-label={p.id} onClick={() => onJump('p-' + p.id)}>
                 <span className="im"><img src={covers[p.id]} alt="" loading="lazy" decoding="async" /></span>
                 <b>{p.name}</b>
                 <span>{L(p.kind)}</span>

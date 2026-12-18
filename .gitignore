@@ -5,3 +5,7 @@ dist/
 .DS_Store
 *.local
 dist-ssr
+
+.env
+.env.local
+.env.*.local

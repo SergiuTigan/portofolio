@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReveal } from '../lib/hooks.jsx'
 import { reduced } from '../lib/scroll.js'
+import { track, reportError } from '../lib/analytics.js'
 import { T } from '../data.js'
 import { useLang } from '../lib/i18n.jsx'
 
@@ -18,6 +19,7 @@ export default function Contact() {
 
   const [wmRef, wmOn] = useReveal(0.3)
   const mag = useRef(null)
+  const started = useRef(false)
   // the email button leans toward the pointer when it comes close
   useEffect(() => {
     if (!window.matchMedia('(hover: hover)').matches || reduced()) return
@@ -42,9 +44,14 @@ export default function Contact() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: f.elements.name.value, email: f.elements.email.value, engagement: f.elements.engagement.value, message: f.elements.message.value, website: f.elements.website.value }),
       })
-      if (!r.ok) throw new Error('send_failed')
+      if (!r.ok) throw new Error('send_failed ' + r.status)
       setState('sent')
-    } catch { setState('error') }
+      track('Contact Form Submitted', { engagement: f.elements.engagement.value, result: 'sent' })
+    } catch (err) {
+      setState('error')
+      track('Contact Form Submitted', { engagement: f.elements.engagement.value, result: 'error' })
+      reportError(err, { where: 'contact-form' })
+    }
   }
 
   return (
@@ -58,7 +65,7 @@ export default function Contact() {
       </div>
       <div className="c-form">
           {state !== 'sent' ? (
-            <form className="form" onSubmit={onSubmit}>
+            <form className="form" onSubmit={onSubmit} onFocus={() => { if (!started.current) { started.current = true; track('Contact Form Started') } }}>
               <div className="two">
                 <label className="field">{L(T('Name', 'Nume'))}<input className="input" name="name" required maxLength={120} placeholder={L(T('Your name', 'Numele tău'))} autoComplete="name" /></label>
                 <label className="field">Email<input className="input" name="email" type="email" required maxLength={200} placeholder="you@company.com" autoComplete="email" /></label>

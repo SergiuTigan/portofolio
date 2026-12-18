@@ -14,6 +14,7 @@ export const HOME = {
 const clip = (s, n = 158) => s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)).replace(/[,;:—–-]\s*$/, '') + '…'
 
 export function metaFor(path) {
+  if (/^\/privacy\/?$/.test(path)) return { title: 'Privacy — Sergiu Țigan', description: 'What sergiu.tigan.dev measures, why, with which tools, for how long, and how to say no.', image: HOME.image, url: SITE + '/privacy', path: '/privacy' }
   const m = path.match(/^\/work\/([\w-]+)\/?$/)
   const c = m && CASES.find(x => x.id === m[1])
   if (!c) return { ...HOME, url: SITE + '/', path: '/' }
@@ -55,6 +56,9 @@ const APP = {
 
 export function jsonLdFor(meta) {
   const website = { '@type': 'WebSite', '@id': SITE + '/#website', url: SITE + '/', name: 'Sergiu Țigan', inLanguage: 'en', publisher: { '@id': SITE + '/#person' } }
+  if (meta.path === '/privacy') {
+    return { '@context': 'https://schema.org', '@graph': [person, website, { '@type': 'WebPage', '@id': meta.url, url: meta.url, name: meta.title, description: meta.description, isPartOf: { '@id': SITE + '/#website' } }] }
+  }
   if (!meta.c) {
     return { '@context': 'https://schema.org', '@graph': [person, website, { '@type': 'ProfilePage', '@id': SITE + '/#page', url: SITE + '/', name: meta.title, about: { '@id': SITE + '/#person' }, mainEntity: { '@id': SITE + '/#person' }, isPartOf: { '@id': SITE + '/#website' } }] }
   }
@@ -77,4 +81,4 @@ export function jsonLdFor(meta) {
   return { '@context': 'https://schema.org', '@graph': [person, website, { '@type': 'WebPage', '@id': meta.url, url: meta.url, name: meta.title, description: meta.description, isPartOf: { '@id': SITE + '/#website' }, about: { '@id': meta.url + '#work' }, breadcrumb: { '@id': meta.url + '#crumbs' } }, work, { ...crumbs, '@id': meta.url + '#crumbs' }] }
 }
 
-export const ROUTES = ['/', ...CASES.map(c => '/work/' + c.id)]
+export const ROUTES = ['/', ...CASES.map(c => '/work/' + c.id), '/privacy']

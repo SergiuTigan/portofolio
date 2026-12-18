@@ -17,6 +17,9 @@ export default function Case({ id, onOpen, onHome }) {
   const [nodeKey, setNodeKey] = useState('0-0')
   const SECTIONS = ['apps', 'screens', 'demo', 'impact', 'built', 'story', 'arch', 'lessons'].filter(s => s === 'apps' ? APPS[id] : s === 'screens' ? shotsFor(id).length : s === 'demo' ? c?.demo : true)
   const [active, setActive] = useState(SECTIONS[0])
+  // the interactive demo is client-only: the prerendered page keeps its place, the demo arrives after hydration
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
 
   const idx = ORDER.indexOf(id)
   const prev = CASES.find(x => x.id === ORDER[(idx - 1 + ORDER.length) % ORDER.length])
@@ -113,7 +116,7 @@ export default function Case({ id, onOpen, onHome }) {
             <section id="s-demo">
               <h2>{L(titles.demo)}</h2>
               <p className="note">{L(c.demoNote)}</p>
-              <Suspense fallback={<div className="demo-wait" />}><Demo kind={c.demo} lang={lang} chrome={c.client.toLowerCase().split(' ')[0] + ' demo'} /></Suspense>
+              {mounted ? <Suspense fallback={<div className="demo-wait" />}><Demo kind={c.demo} lang={lang} chrome={c.client.toLowerCase().split(' ')[0] + ' demo'} /></Suspense> : <div className="demo-wait" />}
             </section>
           )}
 

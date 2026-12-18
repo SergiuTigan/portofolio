@@ -7,6 +7,7 @@ export function parsePath(pathname = typeof window !== 'undefined' ? window.loca
   if (h) return { view: 'case', id: h[1] }
   const m = pathname.match(/^\/work\/([\w-]+)\/?$/)
   if (m) return { view: 'case', id: m[1] }
+  if (/^\/privacy\/?$/.test(pathname)) return { view: 'privacy', id: null }
   return { view: 'home', id: null }
 }
 

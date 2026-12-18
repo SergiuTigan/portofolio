@@ -2,7 +2,7 @@ import Logo from '../Logo.jsx'
 import { T } from '../data.js'
 import { useLang } from '../lib/i18n.jsx'
 
-export default function Footer() {
+export default function Footer({ onPrivacy }) {
   const { L } = useLang()
   return (
     <footer className="ftr">
@@ -13,6 +13,7 @@ export default function Footer() {
         <a href="https://github.com/SergiuTigan" target="_blank" rel="noreferrer">GitHub</a>
         <a href="https://linkedin.com/in/sergiu-tigan" target="_blank" rel="noreferrer">LinkedIn</a>
         <a href="mailto:sergiu@tigan.dev">sergiu@tigan.dev</a>
+        <a href="/privacy" onClick={e => { e.preventDefault(); onPrivacy?.() }}>{L(T('Privacy', 'Confidențialitate'))}</a>
       </span>
     </footer>
   )
