@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
-import { CASES, APPS, T } from '../data.js'
+import { CASES as CORE, T } from '../data.js'
+import { DETAILS, APPS } from '../case-details.js'
+
+const CASES = CORE.map(c => ({ ...c, ...DETAILS[c.id] }))
 import { ORDER } from '../lib/meta.js'
 import { useLang } from '../lib/i18n.jsx'
 import { lazy, Suspense } from 'react'

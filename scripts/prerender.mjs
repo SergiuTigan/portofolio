@@ -11,8 +11,9 @@ const { render, metaFor, jsonLdFor, ROUTES, SITE } = await import(join(root, 'di
 const template = await readFile(join(dist, 'index.html'), 'utf8')
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
-function page(path, { status = 200 } = {}) {
+async function page(path, { status = 200 } = {}) {
   const m = metaFor(path)
+  const html = await render(path)
   const head = [
     `<title>${esc(m.title)}</title>`,
     `<meta name="description" content="${esc(m.description)}" />`,
@@ -33,15 +34,15 @@ function page(path, { status = 200 } = {}) {
   ].map(l => '    ' + l).join('\n')
   return template
     .replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, head)
-    .replace('<!--app-->', render(path))
+    .replace('<!--app-->', () => html)
 }
 
 for (const path of ROUTES) {
   const file = path === '/' ? join(dist, 'index.html') : join(dist, path, 'index.html')
   await mkdir(dirname(file), { recursive: true })
-  await writeFile(file, page(path))
+  await writeFile(file, await page(path))
 }
-await writeFile(join(dist, '404.html'), page('/', { status: 404 }))
+await writeFile(join(dist, '404.html'), await page('/', { status: 404 }))
 
 const today = new Date().toISOString().slice(0, 10)
 const urls = ROUTES.map(p => {

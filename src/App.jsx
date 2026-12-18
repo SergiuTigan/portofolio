@@ -1,6 +1,5 @@
 // Shell: language, router, keyboard. Pages are below.
-import { useCallback, useEffect } from 'react'
-import { useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { CASES } from './data.js'
 import { LangContext, loadLang, saveLang } from './lib/i18n.jsx'
 import { useRoute } from './lib/router.js'
@@ -10,11 +9,14 @@ import Nav from './components/Nav.jsx'
 import { scrollToEl, jumpTop } from './lib/scroll.js'
 import Footer from './components/Footer.jsx'
 import Home from './pages/Home.jsx'
-import Case from './pages/Case.jsx'
+// case pages are a separate chunk: the home page doesn't download them
+const Case = lazy(() => import('./pages/Case.jsx'))
 
 // `path` and `lang` are given when prerendering (no window); the browser reads its own.
 export default function App({ path, lang: initialLang }) {
-  const [lang, setLangState] = useState(() => initialLang || loadLang())
+  // first render matches the prerendered HTML (English); the saved language follows right after
+  const [lang, setLangState] = useState(initialLang || 'en')
+  useEffect(() => { const l = loadLang(); if (l !== 'en') setLangState(l) }, [])
   const [route, navigate] = useRoute(path)
 
   const setLang = l => { setLangState(l); saveLang(l) }
@@ -74,7 +76,7 @@ export default function App({ path, lang: initialLang }) {
       <Nav onHome={goHome} onJump={jump} />
       {route.view === 'home'
         ? <Home onOpen={openCase} onJump={jump} />
-        : <Case key={route.id} id={route.id} onOpen={openCase} onHome={goHome} />}
+        : <Suspense fallback={<main id="main" className="case" style={{ minHeight: '100vh' }} />}><Case key={route.id} id={route.id} onOpen={openCase} onHome={goHome} /></Suspense>}
       <Footer />
     </LangContext.Provider>
   )

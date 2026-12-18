@@ -3,8 +3,8 @@
 import { useRef, useState } from 'react'
 import { CASES, EARLIER, T } from '../data.js'
 import { useLang } from '../lib/i18n.jsx'
-import { useFrame } from '../lib/hooks.jsx'
-import { progress, near, range } from '../lib/scroll.js'
+import { useFrame, useTracked } from '../lib/hooks.jsx'
+import { progress, near, range, set, view } from '../lib/scroll.js'
 
 const year = p => +(String(p.en ?? p).match(/(19|20)\d\d/) || [0])[0]
 const ROLE = {
@@ -23,14 +23,14 @@ export const STOPS = [
 
 export default function Timeline({ onOpen }) {
   const { L } = useLang()
-  const sec = useRef(null), ink = useRef(null), now = useRef(null)
+  const sec = useTracked(), ink = useRef(null), now = useRef(null)
   const [i, setI] = useState(0)
   const cur = useRef(0)
   useFrame(() => {
     const el = sec.current
-    if (!el || !near(el)) return
+    if (!view.moved || !el || !near(el)) return
     const k = range(progress(el), 0.04, 0.94)
-    ink.current.style.transform = `scaleX(${k})`
+    set(ink.current, 'transform', `scaleX(${k.toFixed(4)})`)
     const n = Math.round(k * (STOPS.length - 1))
     if (n !== cur.current) {
       cur.current = n

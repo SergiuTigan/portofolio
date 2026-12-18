@@ -3,7 +3,7 @@ import Logo from '../Logo.jsx'
 import { useLang } from '../lib/i18n.jsx'
 import { T } from '../data.js'
 import { useFrame } from '../lib/hooks.jsx'
-import { motion } from '../lib/scroll.js'
+import { view, set } from '../lib/scroll.js'
 
 export default function Nav({ onHome, onJump }) {
   const { L, lang, setLang } = useLang()
@@ -12,14 +12,19 @@ export default function Nav({ onHome, onJump }) {
   const hdr = useRef(null)
 
   // reading progress, and the header slides away while scrolling down
+  const st = useRef({ away: null, scrolled: null })
   useFrame(() => {
-    const h = document.documentElement.scrollHeight - window.innerHeight
-    if (bar.current) bar.current.style.transform = `scaleX(${h > 0 ? window.scrollY / h : 0})`
+    if (!view.moved) return
+    const h = view.docH - view.vh
+    set(bar.current, 'transform', `scaleX(${(h > 0 ? view.y / h : 0).toFixed(4)})`)
     const el = hdr.current
     if (!el) return
-    if (window.scrollY > 240 && motion.vel > 2 && !menu) el.classList.add('away')
-    else if (motion.vel < -2 || window.scrollY < 240) el.classList.remove('away')
-    el.classList.toggle('scrolled', window.scrollY > 8)
+    let away = st.current.away
+    if (view.y > 240 && view.vel > 2 && !menu) away = true
+    else if (view.vel < -2 || view.y < 240) away = false
+    if (away !== st.current.away) { st.current.away = away; el.classList.toggle('away', away) }
+    const sc = view.y > 8
+    if (sc !== st.current.scrolled) { st.current.scrolled = sc; el.classList.toggle('scrolled', sc) }
   })
 
   useEffect(() => {

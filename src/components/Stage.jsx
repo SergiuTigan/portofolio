@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { T } from '../data.js'
 import { useLang } from '../lib/i18n.jsx'
-import { useFrame, Count } from '../lib/hooks.jsx'
-import { progress, near, range, reduced } from '../lib/scroll.js'
+import { useFrame, useTracked, Count } from '../lib/hooks.jsx'
+import { progress, near, range, reduced, set, view } from '../lib/scroll.js'
 import Logo from '../Logo.jsx'
 
 const STEPS = [
@@ -15,10 +15,10 @@ const STEPS = [
 
 export default function Stage({ onJump }) {
   const { L } = useLang()
-  const sec = useRef(null), canvas = useRef(null), labels = useRef(null), hero = useRef(null), cue = useRef(null), bar = useRef(null), spot = useRef(null)
+  const sec = useTracked(), canvas = useRef(null), labels = useRef(null), hero = useRef(null), cue = useRef(null), bar = useRef(null), spot = useRef(null)
   const steps = useRef([])
   const gl = useRef(null)
-  const ptr = useRef({ x: 0, y: 0 })
+  const ptr = useRef({ x: 0, y: 0, moved: false })
   const shown = useRef(-2)
   const [ready, setReady] = useState(false)
   const [up, setUp] = useState(false)
@@ -29,13 +29,18 @@ export default function Stage({ onJump }) {
     // the scene comes after the words: load it once the page is idle
     const load = () => import('../lib/stage-gl.js').then(m => {
       if (!alive || !canvas.current) return
-      try { gl.current = m.createStage({ canvas: canvas.current, labels: labels.current }); setReady(true) } catch { /* no WebGL: the flat mark stays */ }
+      try {
+        const g = m.createStage({ canvas: canvas.current, labels: labels.current })
+        g.ready.then(() => { if (!alive) return; gl.current = g; setReady(true) })
+      } catch { /* no WebGL: the flat mark stays */ }
     })
     const idle = window.requestIdleCallback ? window.requestIdleCallback(load, { timeout: 1200 }) : setTimeout(load, 300)
     const mv = e => {
-      ptr.current = { x: e.clientX / window.innerWidth - 0.5, y: e.clientY / window.innerHeight - 0.5 }
-      spot.current?.style.setProperty('--mx', e.clientX + 'px')
-      spot.current?.style.setProperty('--my', e.clientY + 'px')
+      ptr.current.x = e.clientX / window.innerWidth - 0.5
+      ptr.current.y = e.clientY / window.innerHeight - 0.5
+      ptr.current.moved = true
+      // the glow follows the pointer on the compositor: a transform, no repaint
+      if (spot.current) spot.current.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`
     }
     window.addEventListener('pointermove', mv, { passive: true })
     return () => {
@@ -48,33 +53,41 @@ export default function Stage({ onJump }) {
     }
   }, [])
 
+  const lastP = useRef(-1)
   useFrame(t => {
     const el = sec.current
     if (!el || !near(el)) return
     const p = progress(el)
     const out = range(p, 0.03, 0.12)
-    if (hero.current) {
-      hero.current.style.opacity = String(1 - out)
-      hero.current.style.transform = `translateY(${-out * 40}px)`
-      hero.current.style.pointerEvents = out > 0.5 ? 'none' : ''
-    }
-    if (cue.current) cue.current.style.opacity = String(1 - out)
+    set(hero.current, 'opacity', (1 - out).toFixed(3))
+    set(hero.current, 'transform', `translate3d(0,${(-out * 40).toFixed(1)}px,0)`)
+    set(hero.current, 'pointerEvents', out > 0.5 ? 'none' : '')
+    set(cue.current, 'opacity', (1 - out).toFixed(3))
     const s = p < 0.3 ? -1 : p < 0.52 ? 0 : p < 0.74 ? 1 : p < 0.92 ? 2 : -1
     if (s !== shown.current) {
       shown.current = s
       steps.current.forEach((n, i) => n?.classList.toggle('on', i === s))
     }
     if (bar.current) {
-      bar.current.style.opacity = String(range(p, 0.12, 0.2) * (1 - range(p, 0.94, 1)))
-      bar.current.firstChild.style.transform = `scaleX(${range(p, 0.12, 1)})`
+      set(bar.current, 'opacity', (range(p, 0.12, 0.2) * (1 - range(p, 0.94, 1))).toFixed(3))
+      set(bar.current.firstChild, 'transform', `scaleX(${range(p, 0.12, 1).toFixed(4)})`)
     }
-    gl.current?.render(t, p, ptr.current.x, ptr.current.y, reduced())
+    // the GPU only works when something on screen changes: scroll, pointer,
+    // the idle sway while the hero shows, or requests flowing through the stack
+    const g = gl.current
+    if (!g) return
+    const live = !reduced() && (p < 0.12 || (p > 0.5 && p < 0.92))
+    if (live || p !== lastP.current || ptr.current.moved || g.settling()) {
+      g.render(t, p, ptr.current.x, ptr.current.y, reduced())
+      lastP.current = p
+      ptr.current.moved = false
+    }
   })
 
   return (
     <section className="stage" id="top" ref={sec} aria-label={L(T('Introduction', 'Introducere'))}>
       <div className="pin">
-        <div className="spot" ref={spot} aria-hidden />
+        <div className="dots" aria-hidden /><div className="spot" ref={spot} aria-hidden />
         <canvas ref={canvas} className="gl" aria-hidden />
         {!ready && <div className="mark-flat" aria-hidden><Logo size={300} /></div>}
         <div className="labels" ref={labels} aria-hidden />
