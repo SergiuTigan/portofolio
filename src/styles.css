@@ -122,6 +122,31 @@ html { scroll-padding-top: 72px; }
 .print.alfred { background: #cbd5d3; }
 .print img { position: absolute; width: 82%; left: 7%; top: 14%; border-radius: 1.5% / 2.4%; box-shadow: 0 12px 32px #281c1929; transition: transform .35s var(--ease); }
 .print img + img { width: 17%; left: auto; right: 6%; top: auto; bottom: 7%; border-radius: 12% / 6%; box-shadow: 0 0 0 2px #252220, 0 10px 25px #281c1930; }
+@supports (animation-timeline: view()) and (animation-range: cover 0% cover 100%) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .chapter h2 {
+      animation: chapter-rise linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 20%;
+    }
+    .print { view-timeline-name: --product; }
+    .print img {
+      --travel: 3%;
+      animation: product-depth linear both;
+      animation-timeline: --product;
+      animation-range: cover 5% cover 85%;
+    }
+    .print img + img { --travel: 10%; }
+  }
+}
+@keyframes chapter-rise {
+  from { opacity: .55; translate: 0 18px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes product-depth {
+  from { translate: 0 var(--travel); }
+  to { translate: 0 calc(-1 * var(--travel)); }
+}
 .chapter h3 { font-size: clamp(19px, 1.7vw, 24px); font-weight: 500; letter-spacing: -.035em; line-height: 1.25; }
 .featured h3 { font-size: 30px; }
 .featured p { grid-column: 1/-1; }
