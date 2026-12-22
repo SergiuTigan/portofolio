@@ -3,6 +3,7 @@ import { PRODUCTS } from '../products.js'
 import { useLang } from '../lib/i18n.jsx'
 import About from '../components/About.jsx'
 import Contact from '../components/Contact.jsx'
+import Monogram from '../components/Monogram.jsx'
 
 const clients = CASES.filter(c => !PRODUCTS.some(p => p.caseId === c.id))
 const covers = {
@@ -40,10 +41,12 @@ export default function Home({ onOpen, onJump }) {
             <button className="text-link" data-track="CTA Clicked" data-label="See the products" onClick={() => onJump('products')}>{L(T('View work', 'Vezi proiectele'))} <span aria-hidden>↓</span></button>
           </div>
         </div>
-        <figure className="portrait">
-          <img src="/me-800.webp" alt="Sergiu Țigan" width="800" height="800" fetchPriority="high" />
-          <figcaption>Cluj-Napoca, RO <span>{L(T('Open to remote work', 'Disponibil remote'))}</span></figcaption>
-        </figure>
+        <Monogram />
+        <div className="availability">
+          <img src="/me-96.webp" alt="Sergiu Țigan" width="40" height="40" />
+          <span>Cluj-Napoca, RO</span>
+          <span>{L(T('Open to remote work', 'Disponibil remote'))}</span>
+        </div>
       </section>
       <section id="products" className="chapter" aria-labelledby="products-h">
         <h2 id="products-h">{L(T('Selected products', 'Produse proprii'))}</h2>
