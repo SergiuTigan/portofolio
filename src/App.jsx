@@ -28,10 +28,8 @@ export default function App({ path, lang: initialLang }) {
   useEffect(() => { document.documentElement.lang = lang; setUserProps({ lang }) }, [lang])
 
   // measurement starts after the page is up; nothing here blocks rendering
-  useEffect(() => {
-    initAnalytics()
-    return startTracking(() => window.location.pathname)
-  }, [])
+  useEffect(() => { initAnalytics() }, [])
+  useEffect(() => startTracking(window.location.pathname), [route.view, route.id])
   useEffect(() => { page(window.location.pathname, { lang }) }, [route]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // title, description, canonical and social tags follow the route (the first

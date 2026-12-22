@@ -1,30 +1,23 @@
 import { T } from '../data.js'
 import { useLang } from '../lib/i18n.jsx'
-import { Rise, useReveal } from '../lib/hooks.jsx'
 
 const HOW = [
-  [T('I own the whole surface', 'Răspund de toată suprafața'), T('Data model, API contract, web, native apps, deploy, the changelog. When something breaks at 7 a.m. in a pastry kitchen, it is my phone that rings.', 'Model de date, contract de API, web, aplicații native, deploy, changelog. Când ceva se strică la 7 dimineața într-un laborator de cofetărie, telefonul meu sună.')],
-  [T('Boring where it counts', 'Plictisitor acolo unde contează'), T('Migrations instead of destructive pushes, release branches, separate test and production environments, tests against a real database.', 'Migrări în loc de push-uri distructive, branch-uri de release, medii separate de test și producție, teste pe o bază de date reală.')],
-  [T('AI where it reads, not where it guesses', 'AI unde citește, nu unde ghicește'), T('Alfred’s agent and Job Check work through typed tools and real sources. Automated review before a human opens a diff cut review time by 80% on my team.', 'Agentul din Alfred și Job Check lucrează prin tool-uri tipizate și surse reale. Review-ul automat înainte ca un om să deschidă diff-ul a redus timpul de review cu 80% în echipa mea.')],
+  [T('After launch', 'După lansare'), T('When something breaks at 7 a.m. in a pastry kitchen, my phone rings. I look after Horae from the database to the apps the team uses every day.', 'Când ceva nu merge la șapte dimineața în laboratorul de cofetărie, sună telefonul meu. Mă ocup de Horae de la baza de date până la aplicațiile pe care echipa le folosește zilnic.')],
+  [T('Before each release', 'Înainte de fiecare versiune'), T('I test against a real database, keep test and production separate, and use migrations to change the schema without losing data.', 'Testez pe o bază de date reală, țin mediul de test separat de producție și folosesc migrări pentru a schimba structura bazei fără să pierd date.')],
+  [T('Working with AI', 'Cum folosesc AI'), T('In Alfred and Job Check, I give the model tools to check the underlying data. On my team, automated checks before human review cut review time by 80%.', 'În Alfred și Job Check, modelul are instrumente cu care poate verifica datele la sursă. În echipa mea, verificările automate înainte de code review au redus timpul de review cu 80%.')],
 ]
 
 export default function About() {
   const { L } = useLang()
-  const [ref, on] = useReveal(0.2)
   return (
-    <section className="about" id="about" aria-labelledby="about-h">
-      <figure className={'photo' + (on ? ' on' : '')} ref={ref}>
-        <img src="/me-800.webp" alt="Sergiu Țigan" width="800" height="800" loading="lazy" decoding="async" />
-      </figure>
+    <section className="chapter split" id="about" aria-labelledby="about-h">
       <div>
-        <p className="k mono">{L(T('About', 'Despre'))}</p>
-        <Rise id="about-h" lines={[L(T('Frontend by trade.', 'Frontend de meserie.')), { text: L(T('Whole products by habit.', 'Produse întregi din obicei.')), dim: true }]} />
-        <p className="lede">{L(T('Senior frontend engineer with 8+ years of Angular in automotive, banking and compliance. Based in Cluj-Napoca, with four hours of overlap with US Eastern.', 'Senior frontend engineer cu peste 8 ani de Angular în automotive, banking și conformitate. Din Cluj-Napoca, cu patru ore de suprapunere cu US Eastern.'))}</p>
-        <dl className="how">
-          {HOW.map(([k, v], i) => <div key={i} style={{ transitionDelay: 200 + i * 90 + 'ms' }} className={on ? 'on' : ''}><dt>{L(k)}</dt><dd>{L(v)}</dd></div>)}
-        </dl>
-        <p className="tools mono">Angular · NgRx · RxJS · TypeScript · React · Next.js · NestJS · Prisma · PostgreSQL · SwiftUI · Compose · Docker · Claude API</p>
+        <h2 id="about-h">{L(T('How I work', 'Cum lucrez'))}</h2>
+        <p className="lede">{L(T('I’ve worked with Angular for over eight years. I’m based in Cluj-Napoca, with four hours of overlap with teams on the US East Coast.', 'Lucrez cu Angular de peste opt ani. Sunt în Cluj-Napoca și am patru ore de program comun cu echipele de pe coasta de est a SUA.'))}</p>
       </div>
+      <dl className="how">
+        {HOW.map(([k, v]) => <div key={k.en}><dt>{L(k)}</dt><dd>{L(v)}</dd></div>)}
+      </dl>
     </section>
   )
 }

@@ -12,9 +12,8 @@ followed by the client work, how I work, and a contact form.
 - `scripts/shots.mjs` + `scripts/shots.config.json` — turn raw PNG captures into WebP and the manifest
   (`SHOTS_SRC=/path/to/raw node scripts/shots.mjs`)
 - `src/Demo.jsx` — interactive mini-apps for the client case studies (NDA-safe, no screenshots)
-- `src/styles.css` — the only stylesheet; tokens on `:root`, light + dark via `prefers-color-scheme`.
-  The system: Geist + Geist Mono, three sizes (`--fs-display`, `--fs-title`, `--fs-body`), one accent. Keep it that way.
-- `src/Logo.jsx` — the ST mark (Geist Bold S + Ț, the comma in the accent); `src/components/HeroMark.jsx` renders it as a three.js particle field
+- `src/styles.css` — warm paper, Geist + Geist Mono, system serif headings and a burgundy accent. Demos keep their own dark theme.
+- `src/Logo.jsx` — the ST mark (Geist Bold S + Ț, the comma in the accent)
 - `brand/` — the mark as SVG (tile/bare, light/dark), `render.mjs` → favicons, apple-touch-icon, `og.png`, 2048px exports
 - `cv/resume.html` — the CV source (same mark, fonts and accent as the site); `brand/cv.mjs` → `public/Sergiu_Tigan_CV.pdf`
 - `api/contact.js` — Vercel function behind the contact form (Resend; `RESEND_API_KEY` in env)

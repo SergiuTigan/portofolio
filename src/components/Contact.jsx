@@ -1,6 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
-import { useReveal } from '../lib/hooks.jsx'
-import { reduced } from '../lib/scroll.js'
+import { useRef, useState } from 'react'
 import { track, reportError } from '../lib/analytics.js'
 import { T } from '../data.js'
 import { useLang } from '../lib/i18n.jsx'
@@ -17,23 +15,7 @@ export default function Contact() {
     T('Something else', 'Altceva'),
   ]
 
-  const [wmRef, wmOn] = useReveal(0.3)
-  const mag = useRef(null)
   const started = useRef(false)
-  // the email button leans toward the pointer when it comes close
-  useEffect(() => {
-    if (!window.matchMedia('(hover: hover)').matches || reduced()) return
-    const mv = e => {
-      const el = mag.current
-      if (!el) return
-      const r = el.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2)
-      const near = Math.hypot(dx, dy) < 160
-      el.style.transform = near ? `translate(${dx * 0.3}px,${dy * 0.3}px)` : ''
-      el.firstChild.style.transform = near ? `translate(${dx * 0.15}px,${dy * 0.15}px)` : ''
-    }
-    window.addEventListener('pointermove', mv, { passive: true })
-    return () => window.removeEventListener('pointermove', mv)
-  }, [])
 
   const onSubmit = async e => {
     e.preventDefault()
@@ -55,13 +37,12 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="contact" aria-labelledby="contact-h">
+    <section id="contact" className="chapter split" aria-labelledby="contact-h">
       <div className="c-head">
-        <p className="k mono">{L(T('Contact', 'Contact'))}</p>
-        <h2 id="contact-h">{L(T('A frontend that needs an owner, or a product to build?', 'Un frontend care are nevoie de un stăpân sau un produs de construit?'))}</h2>
+        <h2 id="contact-h">{L(T('Let’s talk', 'Hai să vorbim'))}</h2>
         <p className="lede">{L(T('Write a few lines. I answer within a day.', 'Scrie câteva rânduri. Răspund într-o zi.'))}</p>
-        <a className="btn ink mag" ref={mag} href="mailto:sergiu@tigan.dev"><span>sergiu@tigan.dev</span></a>
-        <p className="meta mono">+40 740 014 666 · {L(T('Cluj-Napoca, Romania · CET', 'Cluj-Napoca, România · CET'))}</p>
+        <a href="mailto:sergiu@tigan.dev">sergiu@tigan.dev</a>
+        <a href="tel:+40740014666">+40 740 014 666</a>
       </div>
       <div className="c-form">
           {state !== 'sent' ? (
@@ -90,9 +71,6 @@ export default function Contact() {
               <button className="btn sm" onClick={() => setState('idle')}>{L(T('Send another', 'Trimite altul'))}</button>
             </div>
           )}
-      </div>
-      <div className={'wm' + (wmOn ? ' on' : '')} ref={wmRef} aria-hidden>
-        {[...'Sergiu Țigan'].map((ch, i) => <span key={i} style={{ transitionDelay: i * 45 + 'ms' }}>{ch === ' ' ? '\u00a0' : ch}</span>)}
       </div>
     </section>
   )
